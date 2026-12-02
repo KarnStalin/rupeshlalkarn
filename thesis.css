@@ -1,0 +1,33 @@
+/* Thesis results use the site's open, light editorial research layout. */
+.thesis-page { --accent: #385975; }
+.thesis-page main h1 { max-width: 1040px; font-size: clamp(34px, 4.1vw, 55px); }
+.thesis-page .hero .thesis-byline { color: var(--accent); margin-bottom: 22px; }
+.thesis-page .degree-note { font-size: 13px; }
+.thesis-page .material-sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; margin: 0 0 34px; padding: 0; list-style: none; }
+.thesis-page .material-sequence li { padding-top: 20px; border-top: 2px solid var(--accent); }
+.thesis-page .material-sequence li:nth-child(2) { border-color: #a64b2a; }
+.thesis-page .material-sequence li:nth-child(3) { border-color: #7144a0; }
+.thesis-page .material-sequence .eyebrow { display: block; margin-bottom: 12px; }
+.thesis-page .material-sequence p { font-size: 15px; }
+.thesis-page .study-note { margin-top: 22px; max-width: 980px; font-size: 14px; }
+.thesis-page .model-equation { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; margin: 30px 0 20px; padding: 28px 0; border-block: 1px solid var(--line); color: #293b50; font: clamp(21px, 2.5vw, 31px)/1.7 var(--serif); }
+.thesis-page .equation-bracket { display: inline-block; margin-left: 5px; font-size: .76em; }
+.thesis-page .equation-unit { font-size: .65em; margin-left: 8px; }
+.thesis-page .model-evidence, .thesis-page .committee-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 30px 0 38px; }
+.thesis-page .model-evidence dt, .thesis-page .committee-list dt { color: var(--accent); font-size: 13px; }
+.thesis-page .model-evidence dd { margin: 8px 0; color: #293b50; font: 30px/1.4 var(--serif); }
+.thesis-page .model-evidence p { font: 13px/1.8 var(--sans); }
+.thesis-page .committee-list dd { margin: 8px 0 0; color: var(--ink); }
+.thesis-page .site-figure { margin: 30px 0; }
+.thesis-page .site-figure img { width: 100%; background: white; }
+.thesis-page .findings-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.thesis-page .abstract-disclosure { border-block: 1px solid var(--line); }
+.thesis-page summary { padding: 20px 0; cursor: pointer; color: var(--accent); }
+.thesis-page .abstract-text { padding: 0 0 24px; max-width: 880px; }
+.thesis-page .table-wrap:focus-visible, .thesis-page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+@media (max-width: 700px) {
+  .thesis-page .material-sequence, .thesis-page .findings-columns, .thesis-page .committee-list, .thesis-page .model-evidence { grid-template-columns: 1fr; gap: 24px; }
+  .thesis-page .model-evidence dd { font-size: 28px; }
+  .thesis-page .model-equation { font-size: 24px; }
+  .thesis-page .model-equation > span { max-width: 100%; }
+}

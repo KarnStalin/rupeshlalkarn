@@ -43,6 +43,7 @@
   </url>
   <url>
     <loc>https://rlk.com.np/modelling.html</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://rlk.com.np/nanoparticles.html</loc>
@@ -70,6 +71,7 @@
   </url>
   <url>
     <loc>https://rlk.com.np/research.html</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://rlk.com.np/skills.html</loc>
@@ -88,5 +90,9 @@
   </url>
   <url>
     <loc>https://rlk.com.np/undergraduate-project.html</loc>
+  </url>
+  <url>
+    <loc>https://rlk.com.np/masters-thesis.html</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
 </urlset>
