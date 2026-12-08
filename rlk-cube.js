@@ -26,7 +26,7 @@
         bond.setAttribute('aria-hidden', 'true');
         bond.style.setProperty('--bond-first', first);
         bond.style.setProperty('--bond-second', second);
-        const light = [.78, .90, 1.13, 1.28, 1.12, .93, .78, .64, .56, .50, .53, .60, .67, .72, .76, .78];
+        const light = [.90, .96, 1.10, 1.20, 1.10, .97, .90, .84, .80, .77, .79, .82, .85, .88, .90, .90];
         for (let side = 0; side < 16; side++) {
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
@@ -55,6 +55,7 @@
   const poses = [[-18, -24], [-68, -24], [-18, -72]];
   const cycle = 24000;
   let perspective = 1100;
+  let halfSize = 0;
   let elapsed = 0;
   let previousTime = null;
   let frameId = 0;
@@ -64,6 +65,7 @@
   function refreshGeometry() {
     if (!canOrient) return;
     perspective = parseFloat(getComputedStyle(stage).perspective) || 1100;
+    halfSize = object.offsetWidth / 2;
     faces.forEach(face => { face.matrix = new DOMMatrix(getComputedStyle(face.node).transform); });
   }
   function motionAt(time) {
@@ -100,6 +102,10 @@
     }
     faces.forEach(({ node, matrix, material }) => {
       const m = rotation.multiply(matrix);
+      // A nearly edge-on face has no room for readable text inside its frame.
+      const facing = m.m33 - halfSize / perspective;
+      const readability = Math.max(0, Math.min(1, (facing - .06) / .10));
+      node.style.setProperty('--face-readability', readability);
       const lift = preference.matches ? (material === featured ? .45 : 0) : (material === materials[index] ? pop : 0);
       node.style.setProperty('--letter-pop', lift);
       const distance = 1 - m.m43 / perspective;
