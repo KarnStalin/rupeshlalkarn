@@ -10,7 +10,12 @@
     const fallback = { research: '#243c52', learning: '#13766d', knowledge: '#7451a5' };
     return [material, name ? getComputedStyle(name).color : fallback[material]];
   }));
-  // Every edge uses one featured name colour; neutral lighting keeps its round form.
+  materials.forEach(material => {
+    panel.querySelectorAll(`.rlk-cube-${material}`).forEach(face => {
+      face.style.setProperty('--cube-ink', colours[material]);
+    });
+  });
+  // White edges keep a neutral finish throughout the rotation.
   // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
   const frame = document.createDocumentFragment();
   for (const axis of ['x', 'y', 'z']) {
@@ -21,7 +26,7 @@
         bond.setAttribute('aria-hidden', 'true');
         bond.style.setProperty('--bond-first', first);
         bond.style.setProperty('--bond-second', second);
-        const light = [.76, .94, 1.16, 1.25, 1.12, .92, .72, .53, .4, .33, .3, .37, .48, .6, .7, .76];
+        const light = [.90, .96, 1.02, 1.06, 1.02, .97, .91, .86, .82, .80, .80, .82, .85, .88, .90, .90];
         for (let side = 0; side < 16; side++) {
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
@@ -92,7 +97,6 @@
     if (featured !== currentMaterial) {
       currentMaterial = featured;
       panel.dataset.featuredFace = featured;
-      panel.style.setProperty('--cube-frame-colour', colours[featured]);
     }
     faces.forEach(({ node, matrix, material }) => {
       const m = rotation.multiply(matrix);
