@@ -89,7 +89,8 @@
     frameId = requestAnimationFrame(tick);
   }
   function update() {
-    const focused = panel.contains(document.activeElement);
+    // Touch focus can persist after Back; only keyboard focus should hold rotation.
+    const focused = panel.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
     const running = canOrient && !preference.matches && !hovered && !focused && inView && !document.hidden;
     panel.dataset.cubeState = running ? 'running' : 'paused';
     if (running && !frameId) {
@@ -113,6 +114,7 @@
   panel.addEventListener('focusin', update);
   panel.addEventListener('focusout', () => setTimeout(update, 0));
   document.addEventListener('visibilitychange', update);
+  addEventListener('pageshow', update);
   if (preference.addEventListener) preference.addEventListener('change', update);
   else preference.addListener(update);
   if ('IntersectionObserver' in window) {
