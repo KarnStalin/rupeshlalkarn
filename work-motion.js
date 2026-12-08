@@ -18,6 +18,14 @@
     const win = doc.defaultView;
     const preference = win.matchMedia("(prefers-reduced-motion: reduce)");
     const controls = [];
+    const masters = [...doc.querySelectorAll("[data-motion-master]")];
+    function updateMasters() {
+      const paused = controls.length > 0 && controls.every((control) => control.isPaused());
+      masters.forEach((button) => {
+        button.hidden = controls.length === 0;
+        button.textContent = paused ? "Play all animations" : "Pause all animations";
+      });
+    }
     doc.querySelectorAll("[data-work-motion]").forEach((figure) => {
       const button = figure.querySelector("[data-motion-toggle]");
       if (!button || figure.hasAttribute("data-motion-ready")) return;
@@ -64,6 +72,7 @@
           frame = null;
           previousTime = null;
         }
+        updateMasters();
       }
 
       draw();
@@ -71,12 +80,20 @@
       const control = {
         figure,
         update,
+        isPaused() { return userPaused; },
+        pause(value) { userPaused = value; update(); },
         visible(value) { inView = value; update(); },
         preference(value) { userPaused = value; update(); }
       };
       controls.push(control);
       update();
     });
+
+    masters.forEach((button) => button.addEventListener("click", () => {
+      const shouldPause = controls.some((control) => !control.isPaused());
+      controls.forEach((control) => control.pause(shouldPause));
+    }));
+    updateMasters();
 
     if ("IntersectionObserver" in win) {
       const observer = new win.IntersectionObserver((entries) => {

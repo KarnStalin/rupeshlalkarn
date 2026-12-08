@@ -601,7 +601,8 @@
   <!-- /Search and sharing metadata -->
   <link rel="stylesheet" href="work-themes.css?v=20261208">
   <link rel="stylesheet" href="work-motion.css?v=20261208">
-  <script src="work-motion.js?v=20261208" defer></script>
+  <script src="work-motion.js?v=20261208-research-areas" defer></script>
+  <link rel="stylesheet" href="research-motion.css?v=20261208">
 </head>
 
 <body data-work-theme="materials" data-work-page="research">
@@ -644,27 +645,25 @@
         functional materials, and engineering.
       </p>
         </div>
-        <figure class="work-motion notranslate" data-work-motion="materials" translate="no" lang="en" id="illustrative-materials-motion">
-          <svg viewBox="0 0 360 230" width="360" height="230" role="img" aria-labelledby="layers-title layers-description">
-  <title id="layers-title">Layered-material schematic</title>
-  <desc id="layers-description">Three idealized sheets and an interlayer region, shown in slow repeating motion.</desc>
-  <defs><marker id="layers-arrow" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0 0 5 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1"/></marker></defs>
-  <g fill="var(--work-wash)" stroke="var(--work-secondary)" stroke-width="1.4" stroke-linejoin="round">
-    <g class="layer-bottom"><path d="M48 141 172 96 309 142 185 188Z"/><path d="M79 140 178 105M112 152 211 117M145 163 244 128M179 175 278 140" fill="none" opacity=".32"/></g>
-    <g class="layer-middle"><path d="M48 112 172 67 309 113 185 159Z"/><path d="M79 111 178 76M112 123 211 88M145 134 244 99M179 146 278 111" fill="none" opacity=".4"/></g>
-    <g class="layer-top" stroke="currentColor"><path d="M48 83 172 38 309 84 185 130Z"/><path d="M79 82 178 47M112 94 211 59M145 105 244 70M179 117 278 82" fill="none" opacity=".5"/></g>
-  </g>
-  <path d="M329 118V140" stroke="currentColor" stroke-width="1" marker-start="url(#layers-arrow)" marker-end="url(#layers-arrow)"/>
-  <path d="M329 148V178L311 196" fill="none" stroke="var(--work-rule)" stroke-width="1"/>
-  <text x="326" y="215" text-anchor="end" class="motion-small">Interlayer region</text>
+        <figure class="work-motion notranslate" data-work-motion="materials-overview" translate="no" lang="en" id="illustrative-materials-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="materials-workflow-title materials-workflow-description">
+  <title id="materials-workflow-title">Materials research workflow</title>
+  <desc id="materials-workflow-description">A conceptual path from preparing a material to examining its structure and evaluating its properties.</desc>
+  <defs><marker id="materials-workflow-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
+
+<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+  <g class="research-pulse"><path d="M30 82H97L86 126H41Z" fill="var(--work-wash)"/><path d="M53 80 77 53M77 53 82 57 60 84"/><circle cx="49" cy="106" r="3"/><circle cx="63" cy="113" r="3"/><circle cx="78" cy="103" r="3"/></g>
+  <g class="research-pulse phase-two"><path d="M152 83 181 66 210 83 181 100ZM152 83V117L181 135 210 117V83M181 100V135" fill="var(--work-wash)"/><path d="M152 117 181 100 210 117" stroke="var(--work-rule)"/></g>
+  <g class="research-pulse phase-three"><path d="M270 103H292M292 103V74H315M292 103V132H315M292 103H315"/><circle cx="322" cy="74" r="6" fill="var(--work-wash)"/><circle cx="322" cy="103" r="6" fill="var(--work-wash)"/><circle cx="322" cy="132" r="6" fill="var(--work-wash)"/></g>
+</g>
+<g class="research-flow" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 8" marker-end="url(#materials-workflow-arrow)"><path d="M108 103H138"/><path d="M222 103H255"/></g>
+<text x="64" y="175" text-anchor="middle" class="motion-small">Processing</text><text x="181" y="175" text-anchor="middle" class="motion-small">Structure</text><text x="298" y="175" text-anchor="middle" class="motion-small">Properties</text>
 </svg>
-          <figcaption>
-            <div><strong>Layered Materials</strong>
-              <small>Illustrative schematic</small>
-            </div>
-            <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="illustrative-materials-motion" hidden>Pause animation</button>
-          </figcaption>
-        </figure>
+  <figcaption><div><strong>Materials Research</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="illustrative-materials-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
       </div>
     </div>
 
@@ -676,19 +675,39 @@
       <a href="conferences.html">Conferences</a>
     </nav>
 
+    <div class="research-motion-toolbar">
+      <p>Six Research Areas</p>
+      <button class="research-motion-master notranslate" data-motion-master type="button" translate="no" lang="en" aria-controls="search-mxenes-functional-composites illustrative-materials-motion" hidden>Pause all animations</button>
+    </div>
+
     <section class="research-grid" aria-label="Six research areas" id="search-mxenes-functional-composites">
 
       <!-- 01: MXENES — BLUE -->
 
-      <a
-        class="research-card materials notranslate"
-        href="two-dimensional-materials.html"
-       translate="no" lang="en">
+      <article class="research-card materials notranslate"
+       translate="no" lang="en" id="research-mxenes">
         <p class="card-category">
           01 / TWO-DIMENSIONAL MATERIALS
         </p>
-
-        <h2>MXenes &amp; Functional Composites</h2>
+        <figure class="work-motion notranslate" data-work-motion="mxenes" translate="no" lang="en" id="research-mxenes-motion">
+  <svg viewBox="25 25 325 170" width="325" height="170" role="img" aria-labelledby="layers-title layers-description">
+  <title id="layers-title">Layered-composite schematic</title>
+  <desc id="layers-description">Idealized layered sheets with small inclusions illustrating composite interfaces.</desc>
+  <defs><marker id="layers-arrow" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0 0 5 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1"/></marker></defs>
+  <g fill="var(--work-wash)" stroke="var(--work-secondary)" stroke-width="1.4" stroke-linejoin="round">
+    <g class="layer-bottom"><path d="M48 141 172 96 309 142 185 188Z"/><path d="M79 140 178 105M112 152 211 117M145 163 244 128M179 175 278 140" fill="none" opacity=".32"/></g>
+    <g class="layer-middle"><path d="M48 112 172 67 309 113 185 159Z"/><path d="M79 111 178 76M112 123 211 88M145 134 244 99M179 146 278 111" fill="none" opacity=".4"/></g>
+    <g class="layer-top" stroke="currentColor"><path d="M48 83 172 38 309 84 185 130Z"/><path d="M79 82 178 47M112 94 211 59M145 105 244 70M179 117 278 82" fill="none" opacity=".5"/><circle cx="145" cy="76" r="4" fill="var(--work-secondary)"/><circle cx="216" cy="85" r="4" fill="var(--work-secondary)"/><circle cx="173" cy="104" r="4" fill="var(--work-secondary)"/></g>
+  </g>
+  <path d="M329 118V140" stroke="currentColor" stroke-width="1" marker-start="url(#layers-arrow)" marker-end="url(#layers-arrow)"/>
+</svg>
+  <figcaption><div><strong>Layers &amp; Interfaces</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-mxenes-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="two-dimensional-materials.html" aria-labelledby="research-mxenes-heading">
+          <h2 id="research-mxenes-heading" class="notranslate" translate="no" lang="en">MXenes &amp; Functional Composites</h2>
 
         <p>
           Synthesis, processing, and characterization of
@@ -714,19 +733,40 @@
           Explore materials
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
       <!-- 02: PHOTOTHERMAL AND ELECTROCHEMICAL — TERRACOTTA -->
 
-      <a
-        class="research-card studies notranslate"
-        href="photothermal-electrochemistry.html"
-       translate="no" lang="en">
+      <article class="research-card studies notranslate"
+       translate="no" lang="en" id="research-functional">
         <p class="card-category">
           02 / FUNCTIONAL MATERIAL STUDIES
         </p>
+        <figure class="work-motion notranslate" data-work-motion="functional" translate="no" lang="en" id="research-functional-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="functional-response-title functional-response-description">
+  <title id="functional-response-title">Photothermal and electrochemical response</title>
+  <desc id="functional-response-description">A conceptual light-to-heat process beside an electrode cell with moving charge carriers.</desc>
+  <defs><marker id="functional-response-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
 
-        <h2>Photothermal &amp; Electrochemical Studies</h2>
+<path d="M180 34V150" fill="none" stroke="var(--work-rule)"/>
+<g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="63" cy="48" r="13"/><path d="M63 25V19M63 71V77M40 48H34M86 48H92M47 32 42 27M79 64 84 69"/>
+  <path class="research-flow" d="M79 67 113 115M62 74 91 115" stroke-dasharray="4 8"/>
+  <path d="M43 126H145V135H43Z" fill="var(--work-wash)"/>
+  <g class="research-bob"><path d="M71 114C61 104 81 100 71 90M125 114C115 104 135 100 125 90"/></g>
+</g>
+<g fill="none" stroke="var(--work-secondary)" stroke-width="1.6"><path d="M218 69V143H315V69M243 56V111M290 56V111M243 56V37H290V56"/><path d="M220 95H313" stroke="var(--work-rule)"/></g>
+<g class="research-bob" fill="var(--work-wash)" stroke="currentColor" stroke-width="1.5"><circle cx="247" cy="126" r="7"/><path d="M244 126H250M247 123V129"/></g>
+<g class="research-bob phase-two" fill="var(--work-wash)" stroke="var(--work-secondary)" stroke-width="1.5"><circle cx="286" cy="116" r="7"/><path d="M283 116H289"/></g>
+<text x="94" y="177" text-anchor="middle" class="motion-small">Light → Heat</text><text x="267" y="177" text-anchor="middle" class="motion-small">Charge transfer</text>
+</svg>
+  <figcaption><div><strong>Light, Heat &amp; Charge</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-functional-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="photothermal-electrochemistry.html" aria-labelledby="research-functional-heading">
+          <h2 id="research-functional-heading" class="notranslate" translate="no" lang="en">Photothermal &amp; Electrochemical Studies</h2>
 
         <p>
           Experimental investigations of laser-induced
@@ -750,19 +790,34 @@
           Choose a study area
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
       <!-- 03: MODELLING — PURPLE -->
 
-      <a
-        class="research-card modelling notranslate"
-        href="modelling.html"
-       translate="no" lang="en">
+      <article class="research-card modelling notranslate"
+       translate="no" lang="en" id="research-modelling">
         <p class="card-category">
           03 / MODELLING AND DESCRIPTORS
         </p>
+        <figure class="work-motion notranslate" data-work-motion="modelling" translate="no" lang="en" id="research-modelling-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="descriptor-model-title descriptor-model-description">
+  <title id="descriptor-model-title">Physics-guided descriptor modelling</title>
+  <desc id="descriptor-model-description">Symbolic descriptors enter a physical model to generate a response; no fitted coefficients or experimental values are shown.</desc>
+  <defs><marker id="descriptor-model-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
 
-        <h2>Modelling &amp; Descriptor Development</h2>
+<g fill="none" stroke="currentColor" stroke-width="1.3"><path class="research-flow" d="M80 51 144 91M80 91H144M80 131 144 91M216 91H254" stroke-dasharray="4 8" marker-end="url(#descriptor-model-arrow)"/></g>
+<g fill="var(--work-wash)" stroke="currentColor" stroke-width="1.5"><circle cx="65" cy="51" r="14"/><circle cx="65" cy="91" r="14"/><circle cx="65" cy="131" r="14"/><rect x="144" y="65" width="72" height="52"/><circle cx="280" cy="91" r="25"/></g>
+<g text-anchor="middle"><text x="65" y="55" class="motion-small">x₁</text><text x="65" y="95" class="motion-small">x₂</text><text x="65" y="135" class="motion-small">x₃</text><text x="180" y="96">f(x)</text><text x="280" y="96">y</text>
+<text x="65" y="177" class="motion-small">Descriptors</text><text x="180" y="177" class="motion-small">Physical model</text><text x="280" y="177" class="motion-small">Response</text></g>
+</svg>
+  <figcaption><div><strong>Descriptors &amp; Models</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-modelling-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="modelling.html" aria-labelledby="research-modelling-heading">
+          <h2 id="research-modelling-heading" class="notranslate" translate="no" lang="en">Modelling &amp; Descriptor Development</h2>
 
         <p>
           Development of MATLAB models and physics-guided
@@ -787,19 +842,35 @@
           Explore modelling
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
       <!-- 04: MAGNETIC MATERIALS — BURGUNDY -->
 
-      <a
-        class="research-card magnetism notranslate"
-        href="magnetic-materials.html"
-       translate="no" lang="en">
+      <article class="research-card magnetism notranslate"
+       translate="no" lang="en" id="research-magnetism">
         <p class="card-category">
           04 / MAGNETIC MATERIALS
         </p>
+        <figure class="work-motion notranslate" data-work-motion="magnetism" translate="no" lang="en" id="research-magnetism-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="crystal-magnetism-title crystal-magnetism-description">
+  <title id="crystal-magnetism-title">Crystal structure and magnetic moments</title>
+  <desc id="crystal-magnetism-description">An idealized crystal framework and schematic magnetic-moment directions illustrate the study of structure and magnetism.</desc>
+  <defs><marker id="crystal-magnetism-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
 
-        <h2>Complex Magnetic Oxides</h2>
+<g fill="none" stroke="var(--work-secondary)" stroke-width="1.3" stroke-linejoin="round"><path d="M107 75 180 40 253 75 180 110ZM107 75V132L180 166 253 132V75M180 110V166"/><path d="M107 132 180 96 253 132M180 40V96" stroke="var(--work-rule)" stroke-dasharray="3 4"/></g>
+<g fill="var(--work-wash)" stroke="currentColor" stroke-width="1.4"><circle cx="107" cy="75" r="6"/><circle cx="180" cy="40" r="6"/><circle cx="253" cy="75" r="6"/><circle cx="107" cy="132" r="6"/><circle cx="180" cy="110" r="6"/><circle cx="253" cy="132" r="6"/><circle cx="180" cy="166" r="6"/></g>
+<g transform="translate(107 75)"><g class="research-spin" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 0V-24M-4-19 0-24 4-19"/></g></g>
+<g transform="translate(180 110)"><g class="research-spin phase-two reverse" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 0V24M-4 19 0 24 4 19"/></g></g>
+<g transform="translate(253 75)"><g class="research-spin phase-three" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 0V-24M-4-19 0-24 4-19"/></g></g>
+</svg>
+  <figcaption><div><strong>Structure &amp; Magnetism</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-magnetism-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="magnetic-materials.html" aria-labelledby="research-magnetism-heading">
+          <h2 id="research-magnetism-heading" class="notranslate" translate="no" lang="en">Complex Magnetic Oxides</h2>
 
         <p>
           Structural and magnetic investigations of
@@ -824,19 +895,38 @@
           Explore magnetic materials
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
       <!-- 05: ALTERNATIVE FUELS — TEAL -->
 
-      <a
-        class="research-card fuels"
-        href="alternative-fuels.html"
-      >
+      <article class="research-card fuels"
+       id="research-fuels">
         <p class="card-category">
           05 / SUSTAINABLE ENERGY
         </p>
+        <figure class="work-motion notranslate" data-work-motion="fuels" translate="no" lang="en" id="research-fuels-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="fuels-testing-title fuels-testing-description">
+  <title id="fuels-testing-title">Alternative fuels and engine evaluation</title>
+  <desc id="fuels-testing-description">Fuel samples and schematic additives lead to an uncalibrated instrument gauge representing comparative engine testing.</desc>
+  <defs><marker id="fuels-testing-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
 
-        <h2>Alternative Fuels &amp; Nanoparticles</h2>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M53 56H84M57 56V140H80V56M106 66H137M110 66V140H133V66"/>
+<path d="M59 98H78V138H59ZM112 109H131V138H112Z" fill="var(--work-wash)" stroke="none"/>
+<path d="M58 98H79M111 109H132" stroke="var(--work-rule)"/>
+<path class="research-flow" d="M151 103H205" stroke-dasharray="4 8" marker-end="url(#fuels-testing-arrow)"/>
+<circle cx="264" cy="103" r="37" fill="var(--work-wash)"/><path d="M237 103H241M264 76V80M287 103H291"/>
+<g class="research-needle"><path d="M264 103 282 84" stroke="var(--work-secondary)" stroke-width="2.2"/></g><circle cx="264" cy="103" r="3.5" fill="var(--paper)"/>
+</g><g class="research-bob" fill="var(--work-secondary)"><circle cx="65" cy="116" r="2.8"/><circle cx="72" cy="124" r="2.8"/><circle cx="64" cy="131" r="2.8"/></g>
+<text x="95" y="177" text-anchor="middle" class="motion-small">Blends &amp; additives</text><text x="264" y="177" text-anchor="middle" class="motion-small">Engine evaluation</text>
+</svg>
+  <figcaption><div><strong>Blends &amp; Evaluation</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-fuels-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="alternative-fuels.html" aria-labelledby="research-fuels-heading">
+          <h2 id="research-fuels-heading" class="notranslate" translate="no" lang="en">Alternative Fuels &amp; Nanoparticles</h2>
 
         <p>
           Experimental investigations of biodiesel,
@@ -861,19 +951,36 @@
           Explore fuel research
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
       <!-- 06: SCIENTIFIC DATA ANALYSIS — AMBER -->
 
-      <a
-        class="research-card analysis notranslate"
-        href="data-analysis.html"
-       translate="no" lang="en">
+      <article class="research-card analysis notranslate"
+       translate="no" lang="en" id="research-analysis">
         <p class="card-category">
           06 / QUANTITATIVE ANALYSIS
         </p>
+        <figure class="work-motion notranslate" data-work-motion="analysis" translate="no" lang="en" id="research-analysis-motion">
+  <svg viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="signal-analysis-title signal-analysis-description">
+  <title id="signal-analysis-title">Scientific data processing</title>
+  <desc id="signal-analysis-description">Generic synthesized waveforms illustrate preprocessing and interpretation. The curves do not represent measured research data.</desc>
+  <defs><marker id="signal-analysis-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="currentColor"/></marker></defs>
 
-        <h2>Scientific Data Analysis</h2>
+<g fill="none" stroke="var(--work-rule)" stroke-width="1"><path d="M37 45V144H155M207 45V144H325M37 76H155M207 76H325M37 110H155M207 110H325"/></g>
+<path d="M40 116 48 107 55 113 61 87 67 98 74 65 81 75 88 49 95 72 102 66 109 91 116 84 123 111 130 103 138 121 146 114 153 122" fill="none" stroke="currentColor" stroke-width="1.7"/>
+<path d="M210 118C228 116 233 65 254 61S285 120 322 121" fill="none" stroke="var(--work-secondary)" stroke-width="2"/>
+<path d="M166 96H195" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#signal-analysis-arrow)"/>
+<g class="research-scan" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".65"><path d="M48 45V143M218 45V143"/></g>
+<text x="96" y="177" text-anchor="middle" class="motion-small">Synthetic signal</text><text x="266" y="177" text-anchor="middle" class="motion-small">Processed signal</text>
+</svg>
+  <figcaption><div><strong>Signal Processing</strong>
+    <small>Illustrative schematic</small></div>
+    <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="research-analysis-motion" hidden>Pause animation</button>
+  </figcaption>
+</figure>
+        <a class="research-card-content" href="data-analysis.html" aria-labelledby="research-analysis-heading">
+          <h2 id="research-analysis-heading" class="notranslate" translate="no" lang="en">Scientific Data Analysis</h2>
 
         <p>
           Computational processing and interpretation
@@ -898,7 +1005,8 @@
           Explore data analysis
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
-      </a>
+        </a>
+      </article>
 
     </section>
     <aside class="thesis-feature" id="graduate-thesis" aria-labelledby="thesis-feature-title">
