@@ -7,7 +7,9 @@
   let hovered = false;
   let inView = true;
   function update() {
-    const interacting = panel.contains(document.activeElement) || hovered;
+    const focused = panel.contains(document.activeElement);
+    panel.dataset.cubeFocused = String(focused && document.activeElement.matches(':focus-visible'));
+    const interacting = focused || hovered;
     panel.dataset.cubeState = !preference.matches && !interacting && inView && !document.hidden ? 'running' : 'paused';
   }
   panel.dataset.cubeReady = '';
