@@ -1,8 +1,14 @@
 /* A cubic unit-cell inspired mark: opposite R/R, L/L and K/K face pairs. */
-.rlk-cube-nav { --cube-size: 230px; --cube-half: calc(var(--cube-size) / 2); --bond-diameter: 14px; --cube-cycle: 30s; grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 36px; min-width: 0; padding-top: 12px; }
+body[data-work-page="index"] .hero { position: relative; isolation: isolate; }
+.rlk-identity-banner { position: relative; grid-column: 1 / -1; grid-row: 2; align-self: stretch; min-width: 0; overflow: hidden; z-index: -1; border-block: 1px solid #d1dfe8; background: linear-gradient(135deg,#e3edf4,#eff4f6 60%,#e0eaf1); pointer-events: none; }
+.rlk-banner-monogram { position: absolute; inset: 8% 0 20%; display: flex; align-items: center; justify-content: center; color: #3e617a24; -webkit-text-stroke: 1px #3e617a30; font: 700 clamp(160px,25vw,600px)/.8 var(--serif); letter-spacing: -.06em; user-select: none; }
+.rlk-banner-names { position: absolute; inset: auto 20px 20px; text-align: center; }
+.rlk-banner-names p { margin: 0; }
+.rlk-banner-name { color: #243c52; font: 400 clamp(24px,2.4vw,38px)/1.25 var(--serif); letter-spacing: -.02em; }
+.rlk-banner-names .rlk-banner-name-ne { margin-top: 6px; color: #476176; font: 400 20px/1.6 var(--sans); }
+.rlk-cube-nav { --cube-size: 230px; --cube-half: calc(var(--cube-size) / 2); --bond-diameter: 14px; --cube-cycle: 30s; grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 36px; min-width: 0; padding-top: 12px; padding-bottom: 100px; }
 body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-stage { position: relative; flex: 0 0 370px; width: 370px; height: 385px; perspective: 1100px; isolation: isolate; }
-.rlk-cube-watermark { position: absolute; inset: 0 0 auto; z-index: -2; overflow: hidden; text-align: center; color: #243c5209; -webkit-text-stroke: 1px #243c5228; font: 700 calc(var(--cube-size) * .8)/1 var(--serif); letter-spacing: -.04em; pointer-events: none; user-select: none; }
 .rlk-cube-stage::after { content: ''; position: absolute; bottom: 12px; left: 22%; width: 56%; height: 15px; border-radius: 50%; background: #344e6424; filter: blur(9px); z-index: -1; }
 .rlk-cube-object { position: absolute; top: 46%; left: 50%; width: var(--cube-size); height: var(--cube-size); margin: calc(var(--cube-half) * -1); transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(-20deg); }
 .rlk-cube-nav[data-cube-ready] .rlk-cube-object { animation: rlkCubeTurn var(--cube-cycle) cubic-bezier(.45,0,.25,1) infinite; animation-play-state: paused; }
@@ -43,8 +49,6 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-nav[data-cube-focused="true"] .rlk-cube-node::before { animation: none; }
 .rlk-cube-caption { text-align: center; }
 .rlk-cube-caption p { margin: 0; }
-.rlk-cube-name { color: #243c52; font: 400 23px/1.4 Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
-.rlk-cube-caption .rlk-cube-name-ne { margin-top: 4px; color: #526779; font: 400 18px/1.6 var(--sans); }
 .rlk-cube-instruction { margin-top: 6px !important; color: #53616b; font-size: 13px; }
 @keyframes rlkCubeTurn {
   /* One full yaw turn shows both opposite sets in the same R → L → K order. */
@@ -68,6 +72,9 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 }
 /* One primary symbol on desktop; the portrait becomes an identity detail beside the affiliation. */
 @media (min-width: 1280px) {
+  .rlk-identity-banner { position: absolute; grid-column: auto; grid-row: auto; inset: 0 0 0 40%; }
+  .rlk-banner-names { inset: auto clamp(28px,3vw,64px) 28px; text-align: left; }
+  .rlk-banner-names .rlk-banner-name-ne { font-size: clamp(20px,1.7vw,26px); }
   body[data-work-page="index"] .hero {
     grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr);
     gap: clamp(64px,5vw,120px);
@@ -105,13 +112,15 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
     align-self: center;
     justify-self: center;
     margin: 0;
-    padding: 0;
+    padding: 0 0 100px;
   }
-  .rlk-cube-nav .rlk-cube-stage { width: 100%; height: calc(var(--cube-size) * 1.72); background: radial-gradient(ellipse at center,#e7eef380 0,transparent 67%); }
+  .rlk-cube-nav .rlk-cube-stage { width: 100%; height: calc(var(--cube-size) * 1.72); }
   .rlk-cube-nav .rlk-cube-node { --atom-size: 36px; }
   .rlk-cube-nav .rlk-cube-caption { display: block; }
 }
 @media (max-width: 680px) {
+  .rlk-identity-banner { grid-row: 7; }
+  .rlk-banner-monogram { font-size: clamp(140px,44vw,210px); }
   .rlk-cube-nav { --cube-size: 200px; --bond-diameter: 12px; grid-column: 1 / -1; grid-row: 7; display: block; padding-top: 8px; }
   .rlk-cube-stage { width: 100%; max-width: 370px; height: 350px; margin-inline: auto; }
   body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 2 / 4; }
