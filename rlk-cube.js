@@ -27,76 +27,99 @@
     }
   }
   object.appendChild(frame);
+  // Give every photograph the same local reading rotation as its raised label.
+  panel.querySelectorAll('.rlk-cube-photo').forEach(photo => {
+    const reading = document.createElement('span');
+    reading.className = 'rlk-photo-reading';
+    reading.append(...photo.childNodes);
+    photo.appendChild(reading);
+  });
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  let hovered = false;
-  let inView = true;
   const canOrient = typeof DOMMatrix !== 'undefined';
   const faces = [...panel.querySelectorAll('.rlk-cube-face')].map(node => ({ node, matrix: null }));
+  // The same three readable views repeat; no inverted faces or full-turn jumps.
+  const poses = [[-18, -24], [-68, -24], [-18, -72]];
+  const cycle = 24000;
   let perspective = 1100;
-  let verticalOffset = 0;
-  let lastPose = null;
-  let readingFrame = 0;
-  function readMatrix(node) {
-    const value = getComputedStyle(node).transform;
-    return new DOMMatrix(value === 'none' ? undefined : value);
-  }
-  function refreshReadingGeometry() {
+  let elapsed = 0;
+  let previousTime = null;
+  let frameId = 0;
+  let hovered = false;
+  let inView = !('IntersectionObserver' in window);
+  function refreshGeometry() {
     if (!canOrient) return;
-    const style = getComputedStyle(stage);
-    perspective = parseFloat(style.perspective) || 1100;
-    // The object center is at 46% of the stage; perspective is centered at 50%.
-    verticalOffset = -.04 * stage.getBoundingClientRect().height;
-    faces.forEach(face => { face.matrix = readMatrix(face.node); });
-    lastPose = null;
+    perspective = parseFloat(getComputedStyle(stage).perspective) || 1100;
+    faces.forEach(face => { face.matrix = new DOMMatrix(getComputedStyle(face.node).transform); });
   }
-  function orientReading() {
+  function poseAt(time) {
+    const phase = ((time % cycle) / cycle) * poses.length;
+    const index = Math.floor(phase);
+    const progress = Math.max(0, Math.min(1, (phase - index - .55) / .45));
+    // Zero velocity and acceleration at each end keeps holds and turns smooth.
+    const ease = progress ** 3 * (progress * (progress * 6 - 15) + 10);
+    const from = poses[index], to = poses[(index + 1) % poses.length];
+    return from.map((value, axis) => value + (to[axis] - value) * ease);
+  }
+  function paint() {
     if (!canOrient) return;
-    const pose = getComputedStyle(object).transform;
-    if (pose === lastPose) return;
-    lastPose = pose;
-    const rotation = new DOMMatrix(pose === 'none' ? undefined : pose);
-    const updates = faces.map(face => {
-      const m = rotation.multiply(face.matrix);
-      // Project the face's local horizontal and vertical basis at the raised label center.
-      const x = m.m41 + 20 * m.m31;
-      const y = m.m42 + 20 * m.m32 + verticalOffset;
-      const z = m.m43 + 20 * m.m33;
-      const distance = 1 - z / perspective;
-      const ux = m.m11 * distance + x * m.m13 / perspective;
-      const uy = m.m12 * distance + y * m.m13 / perspective;
-      const vx = m.m21 * distance + x * m.m23 / perspective;
-      const vy = m.m22 * distance + y * m.m23 / perspective;
+    const [pitch, yaw] = poseAt(elapsed);
+    const rotation = new DOMMatrix().rotateSelf(pitch, 0, 0).rotateSelf(0, yaw, 0);
+    // Geometry, atoms, photographs and labels update together in a single paint.
+    object.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
+    panel.style.setProperty('--cube-pitch', `${pitch}deg`);
+    panel.style.setProperty('--cube-yaw', `${yaw}deg`);
+    faces.forEach(({ node, matrix }) => {
+      const m = rotation.multiply(matrix);
+      const distance = 1 - m.m43 / perspective;
+      const ux = m.m11 * distance + m.m41 * m.m13 / perspective;
+      const uy = m.m12 * distance + m.m42 * m.m13 / perspective;
+      const vx = m.m21 * distance + m.m41 * m.m23 / perspective;
+      const vy = m.m22 * distance + m.m42 * m.m23 / perspective;
       let angle = Math.atan2(vx, ux);
       if (-Math.sin(angle) * uy + Math.cos(angle) * vy < 0) angle += Math.PI;
-      return [face.node, angle];
+      node.style.setProperty('--reading-angle', `${angle}rad`);
     });
-    updates.forEach(([node, angle]) => node.style.setProperty('--reading-angle', `${angle}rad`));
   }
-  function followReading() {
-    readingFrame = 0;
-    orientReading();
-    if (panel.dataset.cubeState === 'running') readingFrame = requestAnimationFrame(followReading);
+  function tick(time) {
+    frameId = 0;
+    if (panel.dataset.cubeState !== 'running') return;
+    if (previousTime !== null) elapsed += Math.min(100, Math.max(0, time - previousTime));
+    previousTime = time;
+    paint();
+    frameId = requestAnimationFrame(tick);
   }
   function update() {
     const focused = panel.contains(document.activeElement);
-    panel.dataset.cubeFocused = String(focused && document.activeElement.matches(':focus-visible'));
-    const interacting = focused || hovered;
-    panel.dataset.cubeState = canOrient && !preference.matches && !interacting && inView && !document.hidden ? 'running' : 'paused';
-    orientReading();
-    if (panel.dataset.cubeState === 'running' && !readingFrame) readingFrame = requestAnimationFrame(followReading);
-    else if (panel.dataset.cubeState !== 'running' && readingFrame) { cancelAnimationFrame(readingFrame); readingFrame = 0; }
+    const running = canOrient && !preference.matches && !hovered && !focused && inView && !document.hidden;
+    panel.dataset.cubeState = running ? 'running' : 'paused';
+    if (running && !frameId) {
+      previousTime = null;
+      frameId = requestAnimationFrame(tick);
+    } else if (!running) {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      previousTime = null;
+    }
   }
+  function resize() { refreshGeometry(); paint(); }
   panel.dataset.cubeReady = '';
-  refreshReadingGeometry();
-  addEventListener('resize', () => { refreshReadingGeometry(); orientReading(); });
-  stage.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; update(); } });
+  resize();
+  addEventListener('resize', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  stage.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') { hovered = true; update(); }
+  });
   stage.addEventListener('pointerleave', () => { hovered = false; update(); });
   panel.addEventListener('focusin', update);
-  panel.addEventListener('focusout', () => queueMicrotask(update));
+  panel.addEventListener('focusout', () => setTimeout(update, 0));
   document.addEventListener('visibilitychange', update);
-  preference.addEventListener('change', update);
+  if (preference.addEventListener) preference.addEventListener('change', update);
+  else preference.addListener(update);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }, { threshold: .1 }).observe(panel);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    }, { threshold: .15 }).observe(stage);
   }
   update();
 })();

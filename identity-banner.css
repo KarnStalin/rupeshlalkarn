@@ -45,11 +45,8 @@ body[data-work-page="index"] h1.identity-heading { display: flex; align-items: b
 .identity-heading, .identity-diffraction { grid-column: 1; }
 .identity-details { min-width: 0; }
 .identity-hero .rlk-cube-nav { grid-column: 2; grid-row: 1 / span 3; display: block; width: 100%; margin: 0; padding: 0; align-self: center; justify-self: center; }
-.identity-hero .rlk-cube-stage { width: 100%; max-width: 370px; margin-inline: auto; }
+.identity-hero .rlk-cube-stage { width: min(calc(100% + 32px),calc(var(--cube-size) * 1.8)); max-width: none; height: calc(var(--cube-size) * 1.86 + 26px); left: 50%; transform: translateX(-50%); margin-inline: 0; }
 .identity-hero .rlk-cube-caption { margin-top: 8px; }
-@media (min-width: 1280px) {
-  .identity-hero .rlk-cube-stage { max-width: calc(var(--cube-size) * 1.65); height: calc(var(--cube-size) * 1.72); }
-}
 @media (max-width: 900px) {
   .identity-inner { grid-template-columns: minmax(0,1fr); }
   body[data-work-page="index"] h1.identity-heading { font-size: clamp(32px,10.8vw,100px); }
