@@ -1,7 +1,8 @@
 /* A cubic unit-cell inspired mark: opposite R/R, L/L and K/K face pairs. */
-.rlk-cube-nav { --cube-size: 230px; --cube-half: calc(var(--cube-size) / 2); --bond-diameter: 14px; --cube-cycle: 18s; grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 36px; min-width: 0; padding-top: 12px; }
+.rlk-cube-nav { --cube-size: 230px; --cube-half: calc(var(--cube-size) / 2); --bond-diameter: 14px; --cube-cycle: 30s; grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 36px; min-width: 0; padding-top: 12px; }
 body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-stage { position: relative; flex: 0 0 370px; width: 370px; height: 385px; perspective: 1100px; isolation: isolate; }
+.rlk-cube-watermark { position: absolute; inset: 0 0 auto; z-index: -2; overflow: hidden; text-align: center; color: #243c5209; -webkit-text-stroke: 1px #243c5228; font: 700 calc(var(--cube-size) * .8)/1 var(--serif); letter-spacing: -.04em; pointer-events: none; user-select: none; }
 .rlk-cube-stage::after { content: ''; position: absolute; bottom: 12px; left: 22%; width: 56%; height: 15px; border-radius: 50%; background: #344e6424; filter: blur(9px); z-index: -1; }
 .rlk-cube-object { position: absolute; top: 46%; left: 50%; width: var(--cube-size); height: var(--cube-size); margin: calc(var(--cube-half) * -1); transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(-20deg); }
 .rlk-cube-nav[data-cube-ready] .rlk-cube-object { animation: rlkCubeTurn var(--cube-cycle) cubic-bezier(.45,0,.25,1) infinite; animation-play-state: paused; }
@@ -42,21 +43,28 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-nav[data-cube-focused="true"] .rlk-cube-node::before { animation: none; }
 .rlk-cube-caption { text-align: center; }
 .rlk-cube-caption p { margin: 0; }
-.rlk-cube-monogram { color: #243c52; font: 400 23px/1.4 Georgia, 'Times New Roman', serif; letter-spacing: .18em; }
+.rlk-cube-name { color: #243c52; font: 400 23px/1.4 Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
+.rlk-cube-caption .rlk-cube-name-ne { margin-top: 4px; color: #526779; font: 400 18px/1.6 var(--sans); }
 .rlk-cube-instruction { margin-top: 6px !important; color: #53616b; font-size: 13px; }
 @keyframes rlkCubeTurn {
-  /* Present one main face at a time: Research, Learning, Knowledge, then Research. */
-  0%, 22% { transform: rotateX(-20deg) rotateY(-20deg); }
-  33%, 55% { transform: rotateX(-70deg) rotateY(-20deg); }
-  66%, 88% { transform: rotateX(-20deg) rotateY(-70deg); }
-  100% { transform: rotateX(-20deg) rotateY(-20deg); }
+  /* One full yaw turn shows both opposite sets in the same R → L → K order. */
+  0%, 10% { transform: rotateX(-20deg) rotateY(-20deg); }
+  16.666%, 26.666% { transform: rotateX(-70deg) rotateY(-20deg); }
+  33.333%, 43.333% { transform: rotateX(-20deg) rotateY(-70deg); }
+  50%, 60% { transform: rotateX(-20deg) rotateY(-160deg); }
+  66.666%, 76.666% { transform: rotateX(70deg) rotateY(-250deg); }
+  83.333%, 93.333% { transform: rotateX(20deg) rotateY(-250deg); }
+  100% { transform: rotateX(-20deg) rotateY(-380deg); }
 }
 /* Counter-rotation keeps the corner atoms facing the viewer through both axes. */
 @keyframes rlkAtomFace {
-  0%, 22% { transform: rotateY(20deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
-  33%, 55% { transform: rotateY(20deg) rotateX(70deg) translateZ(calc(var(--atom-size) / 2)); }
-  66%, 88% { transform: rotateY(70deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
-  100% { transform: rotateY(20deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
+  0%, 10% { transform: rotateY(20deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
+  16.666%, 26.666% { transform: rotateY(20deg) rotateX(70deg) translateZ(calc(var(--atom-size) / 2)); }
+  33.333%, 43.333% { transform: rotateY(70deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
+  50%, 60% { transform: rotateY(160deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
+  66.666%, 76.666% { transform: rotateY(250deg) rotateX(-70deg) translateZ(calc(var(--atom-size) / 2)); }
+  83.333%, 93.333% { transform: rotateY(250deg) rotateX(-20deg) translateZ(calc(var(--atom-size) / 2)); }
+  100% { transform: rotateY(380deg) rotateX(20deg) translateZ(calc(var(--atom-size) / 2)); }
 }
 /* One primary symbol on desktop; the portrait becomes an identity detail beside the affiliation. */
 @media (min-width: 1280px) {
