@@ -4,15 +4,13 @@
   if (!panel) return;
   const stage = panel.querySelector('.rlk-cube-stage');
   const object = panel.querySelector('.rlk-cube-object');
-  const colours = {
-    research: [36, 60, 82],   // Rupesh — #243c52
-    learning: [19, 118, 109], // Lal — #13766d
-    knowledge: [116, 81, 165] // Karn — #7451a5
-  };
-  function shade(rgb, light) {
-    return `rgb(${rgb.map(channel => Math.round(light > 1 ? channel + (255 - channel) * (light - 1) : channel * light)).join(', ')})`;
-  }
-  // Shared cylinders carry the colours of their two neighbouring faces.
+  const materials = ['research', 'learning', 'knowledge'];
+  const colours = Object.fromEntries(materials.map(material => {
+    const name = document.querySelector(`.identity-${material}`);
+    const fallback = { research: '#243c52', learning: '#13766d', knowledge: '#7451a5' };
+    return [material, name ? getComputedStyle(name).color : fallback[material]];
+  }));
+  // Every edge uses one featured name colour; neutral lighting keeps its round form.
   // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
   const frame = document.createDocumentFragment();
   for (const axis of ['x', 'y', 'z']) {
@@ -28,14 +26,9 @@
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
           facet.style.setProperty('--facet-angle', `${side * 22.5}deg`);
-          const theta = side * Math.PI / 8;
-          const a = Math.cos(theta) * first;
-          const b = Math.sin(theta) * second;
-          const material = axis === 'x' ? (a >= b ? 'learning' : 'research')
-            : axis === 'y' ? (a >= b ? 'knowledge' : 'research')
-            : (a >= -b ? 'knowledge' : 'learning');
-          facet.dataset.material = material;
-          facet.style.setProperty('--facet-colour', shade(colours[material], light[side]));
+          const amount = light[side];
+          const lighting = amount > 1 ? `rgba(255,255,255,${amount - 1})` : `rgba(0,0,0,${1 - amount})`;
+          facet.style.setProperty('--facet-lighting', lighting);
           bond.appendChild(facet);
         }
         frame.appendChild(bond);
@@ -43,26 +36,6 @@
     }
   }
   object.appendChild(frame);
-  // A white front with closely spaced coloured depth slices creates a solid, raised glyph.
-  panel.querySelectorAll('.rlk-cube-letter').forEach(letter => {
-    const text = letter.textContent;
-    const material = letter.closest('.rlk-cube-research') ? 'research'
-      : letter.closest('.rlk-cube-learning') ? 'learning' : 'knowledge';
-    letter.textContent = '';
-    const front = document.createElement('span');
-    front.className = 'rlk-letter-front';
-    front.textContent = text;
-    letter.appendChild(front);
-    for (let layer = 1; layer <= 24; layer++) {
-      const slice = document.createElement('span');
-      slice.className = 'rlk-letter-layer';
-      slice.setAttribute('aria-hidden', 'true');
-      slice.textContent = text;
-      slice.style.setProperty('--layer-step', layer / 24);
-      slice.style.color = shade(colours[material], .88 - layer / 24 * .44);
-      letter.appendChild(slice);
-    }
-  });
   // Give every photograph the same local reading rotation as its raised label.
   panel.querySelectorAll('.rlk-cube-photo').forEach(photo => {
     const reading = document.createElement('span');
@@ -80,6 +53,7 @@
   let elapsed = 0;
   let previousTime = null;
   let frameId = 0;
+  let currentMaterial = null;
   let hovered = false;
   let inView = !('IntersectionObserver' in window);
   function refreshGeometry() {
@@ -87,27 +61,43 @@
     perspective = parseFloat(getComputedStyle(stage).perspective) || 1100;
     faces.forEach(face => { face.matrix = new DOMMatrix(getComputedStyle(face.node).transform); });
   }
-  function poseAt(time) {
+  function motionAt(time) {
     const phase = ((time % cycle) / cycle) * poses.length;
     const index = Math.floor(phase);
     const progress = Math.max(0, Math.min(1, (phase - index - .55) / .45));
     // Zero velocity and acceleration at each end keeps holds and turns smooth.
     const ease = progress ** 3 * (progress * (progress * 6 - 15) + 10);
     const from = poses[index], to = poses[(index + 1) % poses.length];
-    return from.map((value, axis) => value + (to[axis] - value) * ease);
+    const [pitch, yaw] = from.map((value, axis) => value + (to[axis] - value) * ease);
+    const within = phase - index;
+    const smooth = value => {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    };
+    // A single glyph approaches the reader, holds, then withdraws before the turn.
+    const pop = within < .15 ? smooth(within / .15)
+      : within < .38 ? 1 : 1 - smooth((within - .38) / .17);
+    return { pitch, yaw, index, progress, pop };
+
   }
   function paint() {
     if (!canOrient) return;
-    const [pitch, yaw] = poseAt(elapsed);
+    const { pitch, yaw, index, progress, pop } = motionAt(elapsed);
     const rotation = new DOMMatrix().rotateSelf(pitch, 0, 0).rotateSelf(0, yaw, 0);
     // Geometry, atoms, photographs and labels update together in a single paint.
     object.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
     panel.style.setProperty('--cube-pitch', `${pitch}deg`);
     panel.style.setProperty('--cube-yaw', `${yaw}deg`);
-    const weights = [];
+    const featured = materials[progress < .5 ? index : (index + 1) % materials.length];
+    if (featured !== currentMaterial) {
+      currentMaterial = featured;
+      panel.dataset.featuredFace = featured;
+      panel.style.setProperty('--cube-frame-colour', colours[featured]);
+    }
     faces.forEach(({ node, matrix, material }) => {
       const m = rotation.multiply(matrix);
-      if (material) weights.push({ rgb: colours[material], weight: Math.max(0, m.m33) ** 8 });
+      const lift = preference.matches ? (material === featured ? .45 : 0) : (material === materials[index] ? pop : 0);
+      node.style.setProperty('--letter-pop', lift);
       const distance = 1 - m.m43 / perspective;
       const ux = m.m11 * distance + m.m41 * m.m13 / perspective;
       const uy = m.m12 * distance + m.m42 * m.m13 / perspective;
@@ -116,10 +106,13 @@
       let angle = Math.atan2(vx, ux);
       if (-Math.sin(angle) * uy + Math.cos(angle) * vy < 0) angle += Math.PI;
       node.style.setProperty('--reading-angle', `${angle}rad`);
+      // Lift toward the viewer, rather than sliding sideways along a tilted face.
+      const cosine = Math.cos(angle), sine = Math.sin(angle);
+      node.style.setProperty('--pop-x', m.m13 * cosine + m.m23 * sine);
+      node.style.setProperty('--pop-y', -m.m13 * sine + m.m23 * cosine);
+      node.style.setProperty('--pop-z', m.m33);
     });
-    const total = weights.reduce((sum, item) => sum + item.weight, 0) || 1;
-    const nodeColour = [0, 1, 2].map(channel => Math.round(weights.reduce((sum, item) => sum + item.rgb[channel] * item.weight, 0) / total));
-    panel.style.setProperty('--node-colour', `rgb(${nodeColour.join(', ')})`);
+
   }
   function tick(time) {
     frameId = 0;
@@ -156,8 +149,9 @@
   panel.addEventListener('focusout', () => setTimeout(update, 0));
   document.addEventListener('visibilitychange', update);
   addEventListener('pageshow', update);
-  if (preference.addEventListener) preference.addEventListener('change', update);
-  else preference.addListener(update);
+  const changePreference = () => { paint(); update(); };
+  if (preference.addEventListener) preference.addEventListener('change', changePreference);
+  else preference.addListener(changePreference);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
