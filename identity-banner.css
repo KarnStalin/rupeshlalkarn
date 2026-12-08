@@ -42,26 +42,18 @@ body[data-work-page="index"] h1.identity-heading { display: flex; align-items: b
 @keyframes identityArrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media print { .identity-hero::before { display: none; } body[data-work-page="index"] .identity-hero { background: #fff; } }
 
-/* The name and diffraction trace stay primary; the unit cell sits beside the profile. */
-.identity-inner { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,.42fr); column-gap: clamp(32px,5vw,96px); align-items: center; }
+/* Keep the original photo-filled cube intact; only place it within the new banner. */
+.identity-inner { display: grid; grid-template-columns: minmax(0,1fr) minmax(370px,.6fr); column-gap: clamp(32px,5vw,96px); align-items: center; }
 .identity-heading, .identity-diffraction { grid-column: 1 / -1; }
 .identity-details { min-width: 0; }
-.identity-hero .rlk-cube-nav { --cube-size: clamp(184px,15vw,210px); --bond-diameter: 12px; --cube-cycle: 24s; grid-column: 2; grid-row: 3; display: block; width: 100%; margin: 0; padding: 0; align-self: center; justify-self: center; }
-.identity-hero .rlk-cube-stage { width: 100%; max-width: 460px; height: calc(var(--cube-size) * 1.65); margin: 0 auto; }
-.identity-hero .rlk-cube-node { --atom-size: 28px; }
-.identity-hero .rlk-cube-research { --face-color: #285783; --face-shade: #173b60; }
-.identity-hero .rlk-cube-learning { --face-color: #368e84; --face-shade: #19574f; }
-.identity-hero .rlk-cube-knowledge { --face-color: #8562b2; --face-shade: #50367b; }
-.identity-hero .rlk-cube-face { background: repeating-linear-gradient(0deg,transparent,transparent 29px,#ffffff0b 30px), repeating-linear-gradient(90deg,transparent,transparent 29px,#ffffff0b 30px),linear-gradient(135deg,var(--face-color),var(--face-shade)); }
-.identity-hero .rlk-cube-face::after { background: linear-gradient(135deg,#ffffff16,transparent 60%,#071b3029); }
-@media (max-width: 1000px) and (min-width: 761px) {
-  .identity-inner { grid-template-columns: minmax(0,1fr) 260px; column-gap: 24px; }
-  .identity-hero .rlk-cube-nav { --cube-size: 174px; --bond-diameter: 10px; }
-  .identity-hero .rlk-cube-node { --atom-size: 24px; }
+.identity-hero .rlk-cube-nav { grid-column: 2; grid-row: 3; display: block; width: 100%; margin: 0; padding: 0; align-self: center; justify-self: center; }
+.identity-hero .rlk-cube-stage { width: 100%; max-width: 370px; margin-inline: auto; }
+.identity-hero .rlk-cube-caption { margin-top: 8px; }
+@media (min-width: 1280px) {
+  .identity-hero .rlk-cube-stage { max-width: calc(var(--cube-size) * 1.65); height: calc(var(--cube-size) * 1.72); }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .identity-inner { grid-template-columns: minmax(0,1fr); }
-  .identity-hero .rlk-cube-nav { grid-column: 1; grid-row: auto; --cube-size: 180px; margin-top: 24px; }
-  .identity-hero .rlk-cube-stage { max-width: 310px; height: 300px; }
+  .identity-hero .rlk-cube-nav { grid-column: 1; grid-row: auto; margin-top: 24px; }
 }
 @media print { .identity-hero .rlk-cube-nav { display: none; } .identity-details { grid-column: 1 / -1; } }
