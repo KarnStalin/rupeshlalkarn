@@ -83,3 +83,6 @@ body[data-work-page="index"] h1.identity-heading { display: flex; align-items: b
   .identity-links a { min-height: 36px; }
   .identity-milestone { margin-top: 12px; }
 }
+
+/* Keep the presenter and screen visible in the rotating Knowledge photographs. */
+.identity-hero .rlk-cube-knowledge .rlk-cube-image { object-position: center 85%; }
