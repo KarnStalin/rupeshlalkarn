@@ -25,7 +25,7 @@
     url.search = current.search;
     url.hash = current.hash;
     for (const key of [...url.searchParams.keys()]) {
-      if (key.startsWith("_x_tr_")) url.searchParams.delete(key);
+      if (key.startsWith("_x_tr_") || key === "_rlk_translation") url.searchParams.delete(key);
     }
     return url;
   }
@@ -35,6 +35,8 @@
     const url = sourceURL(href);
     if (code === "en") return url.href;
     url.hostname = translatedHost;
+    // Request the protected English source rather than an older translated copy.
+    url.searchParams.set("_rlk_translation", "technical-english");
     url.searchParams.set("_x_tr_sl", "en");
     url.searchParams.set("_x_tr_tl", code);
     url.searchParams.set("_x_tr_hl", code);

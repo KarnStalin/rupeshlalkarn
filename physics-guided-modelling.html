@@ -743,10 +743,10 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="navigation.css?v=20261208-language-switch">
+  <link rel="stylesheet" href="navigation.css?v=20261208-technical-english">
   <script src="search-engine.js?v=20261123-full-search" defer></script>
-  <script src="navigation.js?v=20261123-full-search" defer></script>
-  <script src="language-switch.js?v=20261208" defer></script>
+  <script src="navigation.js?v=20261208-technical-english" defer></script>
+  <script src="language-switch.js?v=20261208-technical-english" defer></script>
 
   <!-- Search and sharing metadata -->
   <meta name="description" content="Explore physics-guided descriptor construction, normalization, response modelling, sensitivity, uncertainty, and material-level interpretation.">
@@ -808,7 +808,7 @@
 
   <header class="rlk-header" data-rlk-header>
   <div class="rlk-header-inner">
-    <a class="rlk-brand" href="index.html">Rupesh Lal Karn</a>
+    <a class="rlk-brand notranslate" href="index.html" translate="no" lang="en">Rupesh Lal Karn</a>
     <button class="rlk-menu-button" type="button" aria-controls="rlk-navigation" aria-expanded="false">Menu</button>
     <nav class="rlk-nav" id="rlk-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
@@ -830,7 +830,7 @@
         <a class="rlk-back-link" href="modelling.html"><span aria-hidden="true">←</span> Back to Modelling</a>
       </nav>
 
-      <h1>Physics-Guided Descriptor Modelling</h1>
+      <h1><span class="notranslate" data-scientific-term translate="no" lang="en">Physics-Guided Descriptor Modelling</span></h1>
 
       <p class="lead">
         I connect material characterization with measured response
@@ -852,7 +852,7 @@
       <a href="#descriptors">Descriptor families</a>
       <a href="#response">Response modelling</a>
       <a href="#assessment">Assessment</a>
-      <a href="#workflow">MATLAB workflow</a>
+      <a href="#workflow" class="notranslate" translate="no" lang="en">MATLAB workflow</a>
     </nav>
 
     <!-- FRAMEWORK -->
@@ -1026,7 +1026,7 @@
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             <div>
               N(x) = (x − x<sub>min</sub>) /
               (x<sub>max</sub> − x<sub>min</sub>)
@@ -1051,13 +1051,13 @@
           <h3>Structure &amp; interface</h3>
           <p>
             Combines apparent stacking coherence,
-            FTIR B2 band-area fraction, F/Ti,
+            <span class="notranslate" data-scientific-term translate="no" lang="en">FTIR</span> <span class="notranslate" data-scientific-term translate="no" lang="en">B2</span> band-area fraction, F/Ti,
             and pore diameter.
           </p>
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             I = [1 − N(Lc) + N(B2 fraction)
             + N(F/Ti) + N(Dp)] / 4
           </div>
@@ -1075,13 +1075,13 @@
         <div>
           <h3>Vibrational features</h3>
           <p>
-            Retains a selected corresponding Raman-shift
+            Retains a selected corresponding <span class="notranslate" data-scientific-term translate="no" lang="en">Raman</span>-shift
             variable as a vibrational-change coordinate.
           </p>
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             D = N(selected Raman-shift variable)
           </div>
 
@@ -1104,13 +1104,13 @@
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             S = [1 − N(log<sub>10</sub>Dh)
             + N(|ζ|)] / 2
           </div>
 
           <p>
-            DLS size can include aggregates;
+            <span class="notranslate" data-scientific-term translate="no" lang="en">DLS</span> size can include aggregates;
             it is not a direct sheet-width measure.
           </p>
         </div>
@@ -1148,7 +1148,7 @@
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             Q<sub>net</sub> =
             β<sub>0</sub> +
             β<sub>C</sub> ln(C/C<sub>0</sub>) +
@@ -1183,7 +1183,7 @@
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             Q(C) = Q<sub>max</sub>C /
             (K<sub>C</sub> + C)
           </div>
@@ -1209,7 +1209,7 @@
         </div>
 
         <div>
-          <div class="formula">
+          <div class="formula notranslate" translate="no" lang="en">
             <div>
               C<sub>sys</sub> dΔT/dt =
               Q<sub>in</sub> − HΔT
@@ -1266,7 +1266,7 @@
             <tr>
               <td>Descriptor alternatives</td>
               <td>
-                Compare FTIR fractions with ratios,
+                Compare <span class="notranslate" data-scientific-term translate="no" lang="en">FTIR</span> fractions with ratios,
                 pore measures, and linear versus
                 logarithmic size transforms.
               </td>
@@ -1328,7 +1328,7 @@
     <!-- MATLAB WORKFLOW -->
 
     <section id="workflow" aria-labelledby="workflow-heading">
-      <p class="section-label">MATLAB implementation</p>
+      <p class="section-label"><span class="notranslate" data-scientific-term translate="no" lang="en">MATLAB</span> implementation</p>
 
       <h2 id="workflow-heading">
         A traceable path from measurements to models.
@@ -1379,7 +1379,7 @@
         <a href="photothermal-modelling.html">
           Photothermal modelling →
         </a>
-        <a href="thermal-modelling.html">TGA modelling →</a>
+        <a href="thermal-modelling.html" class="notranslate" translate="no" lang="en">TGA modelling →</a>
       </div>
     </section>
 
@@ -1394,28 +1394,28 @@
     <div class="container footer-grid">
 
       <div>
-        <p class="footer-name">Rupesh Lal Karn</p>
+        <p class="footer-name notranslate" translate="no" lang="en">Rupesh Lal Karn</p>
         <p>Prairie View, Texas</p>
-        <!--email_off--><a href="mailto:rkarn@pvamu.edu">rkarn@pvamu.edu</a><!--/email_off-->
+        <!--email_off--><a href="mailto:rkarn@pvamu.edu" class="notranslate" translate="no" lang="en">rkarn@pvamu.edu</a><!--/email_off-->
       </div>
 
       <nav class="footer-links" aria-label="Profile links">
-        <a href="https://scholar.google.com/citations?user=7RRtNOYAAAAJ&amp;hl=en">
+        <a href="https://scholar.google.com/citations?user=7RRtNOYAAAAJ&amp;hl=en" class="notranslate" translate="no" lang="en">
           Google Scholar
         </a>
 
-        <a href="https://orcid.org/0009-0008-9261-024X">
+        <a href="https://orcid.org/0009-0008-9261-024X" class="notranslate" translate="no" lang="en">
           ORCID
         </a>
 
-        <a href="Rupesh_Lal_Karn_CV.pdf">CV</a>
+        <a href="Rupesh_Lal_Karn_CV.pdf" class="notranslate" translate="no" lang="en">CV</a>
         <a href="projects.html">Projects</a>
         <a href="contact.html">Contact</a>
-        <a href="https://www.linkedin.com/in/rupesh-karn-38891b136/">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/rupesh-karn-38891b136/" class="notranslate" translate="no" lang="en">LinkedIn</a>
       </nav>
 
       <small class="copyright">
-        © <span id="year">2026</span> Rupesh Lal Karn
+        © <span id="year">2026</span> <span class="notranslate" data-scientific-term translate="no" lang="en">Rupesh Lal Karn</span>
       </small>
 
     </div>

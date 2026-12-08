@@ -83,7 +83,7 @@
       <input id="rlk-search-input" name="q" type="search" placeholder="Name, material, publication, grant, or keyword…" autocomplete="off" spellcheck="false" maxlength="120" aria-describedby="rlk-search-status">
     </form>
     <p class="rlk-search-status" id="rlk-search-status" role="status" aria-live="polite">Try a name, MXene, MATLAB, a grant number, or CV.</p>
-    <ol class="rlk-search-results" aria-label="Search results"></ol>
+    <ol class="rlk-search-results notranslate" translate="no" lang="en" aria-label="Search results"></ol>
     <button class="rlk-search-more" type="button" hidden>Show More Results</button>
   `;
   document.body.appendChild(dialog);

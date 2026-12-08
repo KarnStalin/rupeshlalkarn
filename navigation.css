@@ -1,4 +1,21 @@
 /* Shared main navigation for every page. */
+/* Term wrappers inherit the original typography and stay inline in every template. */
+span.notranslate[data-scientific-term] {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: inherit;
+  box-shadow: none;
+  text-shadow: inherit;
+  transform: none;
+}
 .rlk-header .rlk-language-bar { border-bottom: 1px solid #e7e8e2; }
 .rlk-header .rlk-language-switch {
   display: flex;

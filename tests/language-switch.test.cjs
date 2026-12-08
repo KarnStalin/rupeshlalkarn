@@ -21,7 +21,7 @@ test('Nepali and Spanish preserve the page, query, and section', () => {
 });
 
 test('returning to English removes Google controls and preserves legitimate query parameters', () => {
-  const url = language.translationURL('https://rlk-com-np.translate.goog/publications.html?year=2026&_x_tr_tl=ne&_x_tr_sl=en&_x_tr_pto=wapp&_x_tr_hl=ne#paper', 'en');
+  const url = language.translationURL('https://rlk-com-np.translate.goog/publications.html?year=2026&_rlk_translation=technical-english&_x_tr_tl=ne&_x_tr_sl=en&_x_tr_pto=wapp&_x_tr_hl=ne#paper', 'en');
   assert.equal(url, 'https://rlk.com.np/publications.html?year=2026#paper');
 });
 
