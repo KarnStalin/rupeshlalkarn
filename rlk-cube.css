@@ -23,10 +23,39 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-monogram { color: #243c52; font: 400 23px/1.4 Georgia, 'Times New Roman', serif; letter-spacing: .18em; }
 .rlk-cube-instruction { margin-top: 6px !important; color: #53616b; font-size: 13px; }
 @keyframes rlkCubeTurn { from { transform: rotateX(-23deg) rotateY(-30deg); } to { transform: rotateX(-31deg) rotateY(-52deg); } }
-@media (min-width: 1500px) {
-  body[data-work-page="index"] .hero { grid-template-columns: minmax(0,1fr) 370px minmax(0,.85fr); gap: clamp(36px,2.5vw,60px); }
-  .rlk-cube-nav { grid-column: 2; grid-row: 1; display: block; padding: 0; }
-  body[data-work-page="index"] .hero > .portrait { grid-column: 3; }
+/* On desktop, the portrait and mark form one composition beside the introduction. */
+@media (min-width: 1280px) {
+  body[data-work-page="index"] .hero {
+    --hero-portrait-width: clamp(340px, 26vw, 480px);
+    grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+    gap: clamp(64px,5vw,120px);
+    padding-block: 32px 48px;
+  }
+  body[data-work-page="index"] .hero h1 { font-size: clamp(84px,5.1vw,112px); line-height: 1; }
+  body[data-work-page="index"] .hero .role { max-width: 38ch; font-size: clamp(20px,1.4vw,24px); }
+  body[data-work-page="index"] .hero .introduction { max-width: 48ch; font-size: clamp(18px,1.05vw,20px); }
+  body[data-work-page="index"] .hero > .portrait {
+    grid-column: 2;
+    grid-row: 1;
+    width: var(--hero-portrait-width);
+    max-width: none;
+    margin-bottom: 32px;
+    justify-self: end;
+  }
+  .rlk-cube-nav {
+    --cube-size: clamp(200px,12vw,230px);
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    width: calc(var(--cube-size) * 1.6);
+    align-self: end;
+    justify-self: end;
+    margin-right: calc(var(--hero-portrait-width) - 64px);
+    padding: 0;
+    z-index: 1;
+  }
+  .rlk-cube-nav .rlk-cube-stage { width: 100%; height: calc(var(--cube-size) * 1.67); }
+  .rlk-cube-nav .rlk-cube-caption { display: none; }
 }
 @media (max-width: 680px) {
   .rlk-cube-nav { --cube-size: 200px; grid-column: 1 / -1; grid-row: 7; display: block; padding-top: 8px; }
