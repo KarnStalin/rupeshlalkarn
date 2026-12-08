@@ -4,6 +4,15 @@
   if (!panel) return;
   const stage = panel.querySelector('.rlk-cube-stage');
   const object = panel.querySelector('.rlk-cube-object');
+  const colours = {
+    research: [36, 60, 82],   // Rupesh — #243c52
+    learning: [19, 118, 109], // Lal — #13766d
+    knowledge: [116, 81, 165] // Karn — #7451a5
+  };
+  function shade(rgb, light) {
+    return `rgb(${rgb.map(channel => Math.round(light > 1 ? channel + (255 - channel) * (light - 1) : channel * light)).join(', ')})`;
+  }
+  // Shared cylinders carry the colours of their two neighbouring faces.
   // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
   const frame = document.createDocumentFragment();
   for (const axis of ['x', 'y', 'z']) {
@@ -14,12 +23,19 @@
         bond.setAttribute('aria-hidden', 'true');
         bond.style.setProperty('--bond-first', first);
         bond.style.setProperty('--bond-second', second);
-        const shades = ['#9eb8cd', '#bed1df', '#d6e4ee', '#b9cdda', '#95afc5', '#7393ac', '#52758f', '#3b5e79', '#28475f', '#203d55', '#19364e', '#264660', '#365a75', '#547993', '#7697b1', '#8ca9c0'];
+        const light = [.76, .94, 1.16, 1.25, 1.12, .92, .72, .53, .4, .33, .3, .37, .48, .6, .7, .76];
         for (let side = 0; side < 16; side++) {
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
           facet.style.setProperty('--facet-angle', `${side * 22.5}deg`);
-          facet.style.setProperty('--facet-colour', shades[side]);
+          const theta = side * Math.PI / 8;
+          const a = Math.cos(theta) * first;
+          const b = Math.sin(theta) * second;
+          const material = axis === 'x' ? (a >= b ? 'learning' : 'research')
+            : axis === 'y' ? (a >= b ? 'knowledge' : 'research')
+            : (a >= -b ? 'knowledge' : 'learning');
+          facet.dataset.material = material;
+          facet.style.setProperty('--facet-colour', shade(colours[material], light[side]));
           bond.appendChild(facet);
         }
         frame.appendChild(bond);
@@ -27,6 +43,26 @@
     }
   }
   object.appendChild(frame);
+  // A white front with closely spaced coloured depth slices creates a solid, raised glyph.
+  panel.querySelectorAll('.rlk-cube-letter').forEach(letter => {
+    const text = letter.textContent;
+    const material = letter.closest('.rlk-cube-research') ? 'research'
+      : letter.closest('.rlk-cube-learning') ? 'learning' : 'knowledge';
+    letter.textContent = '';
+    const front = document.createElement('span');
+    front.className = 'rlk-letter-front';
+    front.textContent = text;
+    letter.appendChild(front);
+    for (let layer = 1; layer <= 24; layer++) {
+      const slice = document.createElement('span');
+      slice.className = 'rlk-letter-layer';
+      slice.setAttribute('aria-hidden', 'true');
+      slice.textContent = text;
+      slice.style.setProperty('--layer-step', layer / 24);
+      slice.style.color = shade(colours[material], .88 - layer / 24 * .44);
+      letter.appendChild(slice);
+    }
+  });
   // Give every photograph the same local reading rotation as its raised label.
   panel.querySelectorAll('.rlk-cube-photo').forEach(photo => {
     const reading = document.createElement('span');
@@ -36,7 +72,7 @@
   });
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const canOrient = typeof DOMMatrix !== 'undefined';
-  const faces = [...panel.querySelectorAll('.rlk-cube-face')].map(node => ({ node, matrix: null }));
+  const faces = [...panel.querySelectorAll('.rlk-cube-face')].map(node => ({ node, matrix: null, material: node.classList.contains('rlk-cube-front') ? 'research' : node.classList.contains('rlk-cube-top') ? 'learning' : node.classList.contains('rlk-cube-right') ? 'knowledge' : null }));
   // The same three readable views repeat; no inverted faces or full-turn jumps.
   const poses = [[-18, -24], [-68, -24], [-18, -72]];
   const cycle = 24000;
@@ -68,8 +104,10 @@
     object.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
     panel.style.setProperty('--cube-pitch', `${pitch}deg`);
     panel.style.setProperty('--cube-yaw', `${yaw}deg`);
-    faces.forEach(({ node, matrix }) => {
+    const weights = [];
+    faces.forEach(({ node, matrix, material }) => {
       const m = rotation.multiply(matrix);
+      if (material) weights.push({ rgb: colours[material], weight: Math.max(0, m.m33) ** 8 });
       const distance = 1 - m.m43 / perspective;
       const ux = m.m11 * distance + m.m41 * m.m13 / perspective;
       const uy = m.m12 * distance + m.m42 * m.m13 / perspective;
@@ -79,6 +117,9 @@
       if (-Math.sin(angle) * uy + Math.cos(angle) * vy < 0) angle += Math.PI;
       node.style.setProperty('--reading-angle', `${angle}rad`);
     });
+    const total = weights.reduce((sum, item) => sum + item.weight, 0) || 1;
+    const nodeColour = [0, 1, 2].map(channel => Math.round(weights.reduce((sum, item) => sum + item.rgb[channel] * item.weight, 0) / total));
+    panel.style.setProperty('--node-colour', `rgb(${nodeColour.join(', ')})`);
   }
   function tick(time) {
     frameId = 0;
