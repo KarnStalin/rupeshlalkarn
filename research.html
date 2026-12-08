@@ -593,13 +593,15 @@
         "width": 1200,
         "height": 630
       },
-      "dateModified": "2026-12-02"
+      "dateModified": "2026-12-08"
     }
   ]
 }
   </script>
   <!-- /Search and sharing metadata -->
   <link rel="stylesheet" href="work-themes.css?v=20261208">
+  <link rel="stylesheet" href="work-motion.css?v=20261208">
+  <script src="work-motion.js?v=20261208" defer></script>
 </head>
 
 <body data-work-theme="materials" data-work-page="research">
@@ -629,6 +631,8 @@
         <a class="rlk-back-link" href="index.html"><span aria-hidden="true">←</span> Back to Home</a>
       </nav>
 
+      <div class="work-animated-intro">
+        <div class="work-intro-copy">
       <h1>Research Interests</h1>
 
       <p class="lead">
@@ -639,6 +643,29 @@
         modelling, with applications in sustainable energy,
         functional materials, and engineering.
       </p>
+        </div>
+        <figure class="work-motion notranslate" data-work-motion="materials" translate="no" lang="en" id="illustrative-materials-motion">
+          <svg viewBox="0 0 360 230" width="360" height="230" role="img" aria-labelledby="layers-title layers-description">
+  <title id="layers-title">Layered-material schematic</title>
+  <desc id="layers-description">Three idealized sheets and an interlayer region, shown in slow repeating motion.</desc>
+  <defs><marker id="layers-arrow" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0 0 5 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1"/></marker></defs>
+  <g fill="var(--work-wash)" stroke="var(--work-secondary)" stroke-width="1.4" stroke-linejoin="round">
+    <g class="layer-bottom"><path d="M48 141 172 96 309 142 185 188Z"/><path d="M79 140 178 105M112 152 211 117M145 163 244 128M179 175 278 140" fill="none" opacity=".32"/></g>
+    <g class="layer-middle"><path d="M48 112 172 67 309 113 185 159Z"/><path d="M79 111 178 76M112 123 211 88M145 134 244 99M179 146 278 111" fill="none" opacity=".4"/></g>
+    <g class="layer-top" stroke="currentColor"><path d="M48 83 172 38 309 84 185 130Z"/><path d="M79 82 178 47M112 94 211 59M145 105 244 70M179 117 278 82" fill="none" opacity=".5"/></g>
+  </g>
+  <path d="M329 118V140" stroke="currentColor" stroke-width="1" marker-start="url(#layers-arrow)" marker-end="url(#layers-arrow)"/>
+  <path d="M329 148V178L311 196" fill="none" stroke="var(--work-rule)" stroke-width="1"/>
+  <text x="326" y="215" text-anchor="end" class="motion-small">Interlayer region</text>
+</svg>
+          <figcaption>
+            <div><strong>Layered Materials</strong>
+              <small>Illustrative schematic</small>
+            </div>
+            <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="illustrative-materials-motion" hidden>Pause animation</button>
+          </figcaption>
+        </figure>
+      </div>
     </div>
 
     <nav class="research-tabs" aria-label="Research sections">

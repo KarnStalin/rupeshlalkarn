@@ -570,7 +570,8 @@
         "url": "https://rlk.com.np/social-preview/projects.png",
         "width": 1200,
         "height": 630
-      }
+      },
+      "dateModified": "2026-12-08"
     }
   ]
 }
@@ -578,6 +579,8 @@
   <!-- /Search and sharing metadata -->
 <link rel="stylesheet" href="figure-style.css?v=20261123-portfolio-polish">
   <link rel="stylesheet" href="work-themes.css?v=20261208">
+  <link rel="stylesheet" href="work-motion.css?v=20261208">
+  <script src="work-motion.js?v=20261208" defer></script>
 </head>
 
 <body data-work-theme="engineering" data-work-page="projects">
@@ -607,6 +610,8 @@
         <a class="rlk-back-link" href="index.html"><span aria-hidden="true">←</span> Back to Home</a>
       </nav>
 
+      <div class="work-animated-intro">
+        <div class="work-intro-copy">
       <h1>Engineering Projects</h1>
 
       <p class="lead">
@@ -615,6 +620,37 @@
         system modification. Explore the methods and photographs
         behind each project.
       </p>
+        </div>
+        <figure class="work-motion notranslate" data-work-motion="engineering" translate="no" lang="en" id="illustrative-engineering-motion">
+          <svg viewBox="60 20 270 200" width="270" height="200" role="img" aria-labelledby="crank-title crank-description">
+  <title id="crank-title">Slider–crank mechanism schematic</title>
+  <desc id="crank-description">A rotating crank drives a piston along a straight cylinder axis through a connecting rod of constant length.</desc>
+  <defs><marker id="crank-arrow" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0 0 5 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1"/></marker></defs>
+  <path d="M180 24V212" stroke="var(--work-rule)" stroke-width="1" stroke-dasharray="3 5"/>
+  <path d="M145 144V35H215V144" fill="none" stroke="var(--work-secondary)" stroke-width="2"/>
+  <circle cx="180" cy="175" r="31" fill="var(--work-wash)" stroke="var(--work-secondary)" stroke-width="1.3"/>
+  <line data-crank-arm x1="180" y1="175" x2="211" y2="175" stroke="var(--work-secondary)" stroke-width="4"/>
+  <line data-connecting-rod x1="180" y1="98.00649378" x2="211" y2="175" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  <g data-piston transform="translate(0 98.00649378)">
+    <rect x="151" y="-12" width="58" height="24" fill="var(--work-wash)" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M151-5H209M151 4H209" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
+    <circle cx="180" cy="0" r="4" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>
+  </g>
+  <circle cx="180" cy="175" r="5" fill="var(--paper)" stroke="var(--work-secondary)" stroke-width="1.5"/>
+  <circle data-crank-pin cx="211" cy="175" r="4.5" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+  <path d="M118 67V125" fill="none" stroke="currentColor" stroke-width="1" marker-start="url(#crank-arrow)" marker-end="url(#crank-arrow)"/>
+  <text x="102" y="96" text-anchor="end" class="motion-small">Piston</text>
+  <path d="M218 175H244" fill="none" stroke="var(--work-rule)"/>
+  <text x="250" y="179" class="motion-small">Crankshaft</text>
+</svg>
+          <figcaption>
+            <div><strong>Slider–Crank Mechanism</strong>
+              <small>Illustrative schematic</small>
+            </div>
+            <button class="work-motion-toggle" data-motion-toggle type="button" aria-controls="illustrative-engineering-motion" hidden>Pause animation</button>
+          </figcaption>
+        </figure>
+      </div>
     </div>
 
     <section class="featured-research" aria-labelledby="fuel-project-title" id="search-plastic-pyrolysis-diesel-fuel-and-jatropha-biodiesel-blend">

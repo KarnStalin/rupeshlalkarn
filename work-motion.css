@@ -1,0 +1,89 @@
+/* Small vector illustrations alongside the three area introductions. */
+body[data-work-theme] .work-animated-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: center;
+  gap: 48px;
+  padding: 8px 0 10px;
+}
+body[data-work-theme] .work-intro-copy { min-width: 0; }
+body[data-work-page="projects"] main > .page-intro { border-bottom: 0; }
+body[data-work-theme] .work-motion {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--work-accent);
+  box-shadow: none;
+}
+body[data-work-theme] .work-motion svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--work-accent);
+}
+body[data-work-theme] .work-motion svg text {
+  fill: var(--work-heading);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+body[data-work-theme] .work-motion svg .motion-small { font-size: 12px; }
+body[data-work-theme] .work-motion figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--work-rule);
+  font: 12px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #606961;
+}
+body[data-work-theme] .work-motion figcaption strong {
+  display: block;
+  color: var(--work-heading);
+  font-size: 12px;
+  font-weight: 500;
+}
+body[data-work-theme] .work-motion figcaption small { display: block; font-size: 11px; }
+body[data-work-theme] .work-motion-toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  max-width: 110px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--work-accent);
+  font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+body[data-work-theme] .work-motion-toggle[hidden] { display: none; }
+body[data-work-theme] .work-motion-toggle:focus-visible { outline: 2px solid var(--work-accent); outline-offset: 4px; }
+.work-motion .layer-top { animation: materialLayerTop 7s ease-in-out infinite; animation-play-state: paused; }
+.work-motion .layer-middle { animation: materialLayerMiddle 7s ease-in-out infinite; animation-play-state: paused; }
+.work-motion .energy-flow { animation: energyFlow 2.5s linear infinite; animation-play-state: paused; }
+.work-motion[data-motion-playing="true"] :is(.layer-top, .layer-middle, .energy-flow) { animation-play-state: running; }
+@keyframes materialLayerTop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes materialLayerMiddle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes energyFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -22; } }
+@media (max-width: 1000px) {
+  body[data-work-theme] .work-animated-intro { grid-template-columns: minmax(0, 1fr) 260px; gap: 30px; }
+}
+@media (max-width: 800px) {
+  body[data-work-theme] .work-animated-intro { grid-template-columns: 1fr; gap: 26px; }
+  body[data-work-theme] .work-motion { width: min(100%, 310px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-motion:not([data-motion-ready]) :is(.layer-top, .layer-middle, .energy-flow) { animation: none; }
+}
+@media print {
+  body[data-work-theme] .work-motion-toggle { display: none; }
+  .work-motion :is(.layer-top, .layer-middle, .energy-flow) { animation: none; }
+}
