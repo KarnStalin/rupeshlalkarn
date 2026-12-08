@@ -15,7 +15,7 @@
       face.style.setProperty('--cube-ink', colours[material]);
     });
   });
-  // White edges keep a neutral finish throughout the rotation.
+  // Silver edges keep a neutral metallic finish throughout the rotation.
   // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
   const frame = document.createDocumentFragment();
   for (const axis of ['x', 'y', 'z']) {
@@ -26,7 +26,7 @@
         bond.setAttribute('aria-hidden', 'true');
         bond.style.setProperty('--bond-first', first);
         bond.style.setProperty('--bond-second', second);
-        const light = [.90, .96, 1.02, 1.06, 1.02, .97, .91, .86, .82, .80, .80, .82, .85, .88, .90, .90];
+        const light = [.78, .90, 1.13, 1.28, 1.12, .93, .78, .64, .56, .50, .53, .60, .67, .72, .76, .78];
         for (let side = 0; side < 16; side++) {
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
