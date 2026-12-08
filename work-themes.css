@@ -1,0 +1,196 @@
+/* One academic site, with a restrained palette for each area of work. */
+body[data-work-theme] {
+  --work-heading: #243c52;
+  --work-accent: #166c70;
+  --work-secondary: #385975;
+  --work-wash: #edf4f3;
+  --work-rule: #cfdddc;
+  --work-glow: rgba(22, 108, 112, .12);
+  --paper: #faf9f6;
+  --heading: var(--work-heading);
+  --green: var(--work-accent);
+  --nav-accent: var(--work-accent);
+  --line: var(--work-rule);
+  background: var(--paper);
+  color-scheme: light;
+}
+
+body[data-work-theme="teaching"],
+body[data-work-page="experience"]:has(#tab-teaching[aria-selected="true"]) {
+  --work-heading: #60333f;
+  --work-accent: #8c4a24;
+  --work-secondary: #80602c;
+  --work-wash: #f8f0e5;
+  --work-rule: #e4d5c4;
+  --work-glow: rgba(140, 74, 36, .12);
+}
+
+body[data-work-theme="engineering"],
+body[data-work-page="experience"]:has(#tab-grants[aria-selected="true"]),
+body[data-work-page="experience"]:has(#tab-service[aria-selected="true"]) {
+  --work-heading: #2e4052;
+  --work-accent: #a24728;
+  --work-secondary: #486777;
+  --work-wash: #f7eee8;
+  --work-rule: #e3d2c5;
+  --work-glow: rgba(162, 71, 40, .12);
+}
+
+body[data-work-theme], body[data-work-theme].research-template {
+  --accent: var(--work-accent);
+}
+
+/* Shared navigation stays in the same place while reflecting the current area. */
+body[data-work-theme] .rlk-header { border-bottom-color: var(--work-rule); }
+body[data-work-theme] .rlk-header .rlk-language-bar {
+  background: var(--work-wash);
+  border-bottom-color: var(--work-rule);
+}
+body[data-work-theme] .rlk-header .rlk-brand { color: var(--work-heading); }
+body[data-work-theme] .rlk-header .rlk-nav a:hover,
+body[data-work-theme] .rlk-header .rlk-search-button:hover,
+body[data-work-theme] .rlk-header .rlk-language-switch a:hover,
+body[data-work-theme] .rlk-header .rlk-language-switch a[aria-current="true"] {
+  color: var(--work-accent);
+}
+body[data-work-theme] .rlk-header .rlk-nav a[aria-current="page"] {
+  color: var(--work-heading);
+  border-bottom-color: var(--work-accent);
+}
+body[data-work-theme] .rlk-header .rlk-menu-button { border-color: var(--work-rule); color: var(--work-heading); }
+body[data-work-theme] :is(a, button, input, select, summary):focus-visible {
+  outline-color: var(--work-accent);
+}
+
+/* Open editorial layouts, clear hierarchy, and a common light paper background. */
+body[data-work-theme] main :is(h1, h2, h3, h4) { color: var(--work-heading); }
+body[data-work-theme] main h1 {
+  animation: workTitleGlow 5s ease-in-out infinite alternate;
+  text-wrap: balance;
+}
+body[data-work-theme] main a { color: var(--work-accent); }
+body[data-work-theme] main :is(h1, h2, h3, h4) a { color: inherit; }
+body[data-work-theme] main :is(h1, h2, h3, h4) a:hover { color: var(--work-accent); }
+body[data-work-theme] main :is(.eyebrow, .section-label, .section-kicker, .feature-label, .affiliation, .number, .date, .period) {
+  color: var(--work-accent);
+}
+body[data-work-theme] main > :is(.page-intro, .page-hero, .hero, .project-hero) {
+  border-bottom: 1px solid var(--work-rule);
+}
+body[data-work-theme] :is(.research-tabs, .jump-links, .topic-nav, .tabs) { border-color: var(--work-rule); }
+body[data-work-theme] main :is(.jump-links, .topic-nav, .research-tabs) a:hover,
+body[data-work-theme] main :is(.jump-links, .topic-nav, .research-tabs) a[aria-current="page"] {
+  color: var(--work-accent);
+  border-bottom-color: var(--work-accent);
+}
+body[data-work-theme] main :is(.formula, .general-formula, .identity-formula, .equation, .equation-box) {
+  color: var(--work-heading);
+  border-color: var(--work-rule);
+}
+body[data-work-theme] main :is(.note, .research-note, .method-note, .measurement-scope) {
+  border-color: var(--work-accent);
+}
+body[data-work-theme] main table { border-color: var(--work-rule); }
+body[data-work-theme] main th { background: var(--work-wash); color: var(--work-heading); }
+body[data-work-theme] main :is(th, td) { border-bottom-color: var(--work-rule); }
+body[data-work-theme] figure.site-figure > figcaption > :is(strong, h3) { color: var(--work-heading); }
+body[data-work-theme] figure.site-figure .figure-zoom { color: var(--work-accent); }
+body[data-work-theme] nav.rlk-page-navigation .rlk-back-link { color: var(--work-accent); border-color: var(--work-rule); }
+body[data-work-theme] nav.rlk-page-navigation .rlk-back-link:hover { background: var(--work-wash); border-color: var(--work-accent); }
+
+/* Materials research: blue and teal, with warm accents for earlier fuel research. */
+body[data-work-page="research"] .research-card { --accent: var(--work-accent); }
+body[data-work-page="research"] .research-card[href="modelling.html"],
+body[data-work-page="research"] .research-card[href="data-analysis.html"] { --accent: var(--work-secondary); }
+body[data-work-page="research"] .research-card[href="alternative-fuels.html"] { --accent: #a24728; }
+body[data-work-page="research"] .research-card :is(.card-number, .card-action, .card-topics) { color: var(--accent); }
+
+/* Teaching records use burgundy headings and amber dates rather than unrelated colours. */
+body[data-work-theme="teaching"] .teaching-record {
+  --accent: var(--work-accent);
+  border-top-color: var(--work-rule);
+  padding-top: 26px;
+}
+body[data-work-theme="teaching"] .teaching-record:nth-child(even) { --accent: var(--work-secondary); }
+body[data-work-theme="teaching"] .teaching-record h3,
+body[data-work-theme="teaching"] .teaching-record h3 a { color: var(--work-heading); }
+body[data-work-theme="teaching"] .supervision-list > li { border-color: var(--work-rule); }
+body[data-work-theme="teaching"] .supervision-list > li::marker { color: var(--work-accent); }
+
+/* Engineering project previews become open, image-led records. */
+body[data-work-page="projects"] .page-intro { border-bottom: 0; }
+body[data-work-page="projects"] .project-card {
+  --accent: var(--work-accent);
+  --card-border: var(--work-rule);
+  border: 0;
+  border-top: 3px solid var(--work-accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body[data-work-page="projects"] .project-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+body[data-work-page="projects"] .project-body { padding-inline: 0; }
+body[data-work-page="projects"] .project-cover-frame { background: var(--work-wash); border-bottom-color: var(--work-rule); }
+body[data-work-page="projects"] .project-tags span {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid var(--work-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--work-secondary);
+}
+body[data-work-page="projects"] .project-action { border-top-color: var(--work-rule); color: var(--work-accent); }
+
+/* Experience derives its palette from the existing accessible tab state. */
+body[data-work-page="experience"] .tab { --tab-accent: var(--work-accent); }
+body[data-work-page="experience"] .tab[aria-selected="true"] { color: var(--work-accent); border-bottom-color: var(--work-accent); }
+body[data-work-page="experience"] .tab:hover { color: var(--work-accent); }
+body[data-work-page="experience"] .appointment {
+  --accent: var(--work-accent);
+  --glow: var(--work-glow);
+  border-top-color: var(--work-rule);
+}
+body[data-work-page="experience"] .appointment h3 { animation: none; }
+body[data-work-page="experience"] .appointment h4 { color: var(--work-accent); }
+body[data-work-page="experience"] .appointment-meta { border-left-color: var(--work-accent); }
+body[data-work-page="experience"] .grant-entry { border-color: var(--work-rule); }
+body[data-work-page="experience"] .grant-agency a { color: var(--work-accent); }
+
+/* The homepage introduces each palette within its existing sections. */
+body[data-work-page="index"] .functional-column { --path-colour: #166c70; --path-glow: rgba(22,108,112,.12); }
+body[data-work-page="index"] .modelling-column { --path-colour: #385975; --path-glow: rgba(56,89,117,.12); }
+body[data-work-page="index"] .magnetic-column { --path-colour: #23616b; --path-glow: rgba(35,97,107,.12); }
+body[data-work-page="index"] .vehicle-column { --path-colour: #a24728; --path-glow: rgba(162,71,40,.12); }
+body[data-work-page="index"] .fuel-column { --path-colour: #486777; --path-glow: rgba(72,103,119,.12); }
+body[data-work-page="index"] .pathway-column h3,
+body[data-work-page="index"] .pathway-column h3 a,
+body[data-work-page="index"] .pathway-column .pathway-link { color: var(--path-colour); }
+body[data-work-page="index"] #earlier-engineering { border-top-color: #e3d2c5; }
+body[data-work-page="index"] #earlier-engineering > .section-label { color: #a24728; }
+body[data-work-page="index"] #earlier-heading { color: #2e4052; }
+body[data-work-page="index"] .pathway-teaching {
+  margin-top: 34px;
+  padding: 20px 24px;
+  border-left: 3px solid #8c4a24;
+  background: #f8f0e5;
+}
+body[data-work-page="index"] .pathway-teaching a { color: #60333f; }
+body[data-work-page="index"] .defense-update a { color: var(--work-secondary); }
+
+@keyframes workTitleGlow {
+  from { text-shadow: 0 0 2px transparent; }
+  to { text-shadow: 0 0 13px var(--work-glow); }
+}
+@media (max-width: 700px) {
+  body[data-work-page="index"] .pathway-teaching { padding: 16px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-work-theme] main h1 { animation: none; text-shadow: none; }
+}
+@media print {
+  body[data-work-theme] main h1 { animation: none; text-shadow: none; }
+  body[data-work-theme] .rlk-language-bar { background: transparent; }
+}
