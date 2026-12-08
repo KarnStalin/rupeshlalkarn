@@ -783,6 +783,8 @@
   <!-- /Search and sharing metadata -->
 <link rel="stylesheet" href="figure-style.css?v=20261123-portfolio-polish">
   <link rel="stylesheet" href="work-themes.css?v=20261208">
+  <link rel="stylesheet" href="home-impact.css?v=20261208">
+  <script src="home-impact.js?v=20261208" defer></script>
 </head>
 
 <body data-work-theme="materials" data-work-page="index">
@@ -805,36 +807,37 @@
   </div>
 </header>
 
-  <main class="container" id="main">
+  <main class="home-main" id="main">
 
     <!-- INTRODUCTION -->
 
-    <div class="hero">
-      <div>
+    <div class="container hero">
+      <div class="hero-copy">
         <p class="affiliation">
           Graduate Researcher · <a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a> · Texas
         </p>
 
-        <h1><span class="notranslate" data-scientific-term translate="no" lang="en">Rupesh Lal Karn</span></h1>
+        <h1><span class="notranslate" data-scientific-term translate="no" lang="en"><span class="hero-name-first">Rupesh</span> <span class="hero-name-middle">Lal</span> <span class="hero-name-last">Karn</span></span></h1>
 
         <p class="role">
-          Materials Researcher<br>
+          Materials Researcher<br class="hero-role-break">
           &amp; Mechanical Engineer
         </p>
 
         <p class="introduction">
-          I study <span class="notranslate" data-scientific-term translate="no" lang="en">Ti₃AlCN</span>-derived <span class="notranslate" data-scientific-term translate="no" lang="en">Ti₃CNTₓ</span> <span class="notranslate" data-scientific-term translate="no" lang="en">MXenes</span> and complex magnetic
-          oxides, including <span class="notranslate" data-scientific-term translate="no" lang="en">Co</span>-substituted <span class="notranslate" data-scientific-term translate="no" lang="en">MnGeTeO₆</span> and <span class="notranslate" data-scientific-term translate="no" lang="en">Mn₃Al₂Ge₃O₁₂</span>
-          single crystals. My work connects synthesis, structural and
-          surface characterization, and physics-guided modelling
-          with measured material performance.
+          I study functional materials through synthesis, crystal growth,
+          characterization, and physics-guided modelling.
         </p>
 
         <div class="hero-links">
-          <a href="research.html">Research Interests</a>
-          <a href="Rupesh_Lal_Karn_CV.pdf">Curriculum Vitae</a>
-          <a href="https://github.com/KarnStalin" class="notranslate" translate="no" lang="en">GitHub</a>
-          <!--email_off--><a href="mailto:rkarn@pvamu.edu" class="notranslate" translate="no" lang="en">Email Me</a><!--/email_off-->
+          <div class="hero-action-group">
+            <a class="hero-primary" href="research.html">Explore Research</a>
+            <a href="Rupesh_Lal_Karn_CV.pdf" class="notranslate" translate="no" lang="en">View CV</a>
+          </div>
+          <div class="hero-profile-links">
+            <a href="https://github.com/KarnStalin" class="notranslate" translate="no" lang="en">GitHub</a>
+            <!--email_off--><a href="mailto:rkarn@pvamu.edu" class="notranslate" translate="no" lang="en">Email Me</a><!--/email_off-->
+          </div>
         </div>
         <p class="defense-update"><a href="masters-thesis.html">Master’s Thesis Defended · <time datetime="2026-12-01">December 1, 2026</time></a></p>
       </div>
@@ -847,6 +850,7 @@
           height="1254"
           fetchpriority="high"
         ></picture>
+        <figcaption class="notranslate" translate="no" lang="en">Rupesh Lal Karn · Prairie View, Texas</figcaption>
       </figure>
     </div>
 
@@ -855,7 +859,8 @@
     <section
       id="research-pathways"
       aria-labelledby="research-heading"
-    >
+     class="research-feature-band">
+      <div class="container">
       <p class="section-label">Graduate Research</p>
 
       <h2 id="research-heading">Current Research</h2>
@@ -864,7 +869,7 @@
 
         <!-- FUNCTIONAL MATERIALS -->
 
-        <article class="pathway-column functional-column" id="search-functional-materials">
+        <article class="pathway-column functional-column" id="search-functional-materials" data-impact-reveal>
           <p class="pathway-stage">
             Layered Materials &amp; Composites
           </p>
@@ -876,9 +881,9 @@
           </h3>
 
           <p class="pathway-description">
-            <span class="notranslate" data-scientific-term translate="no" lang="en">MXene</span>-based materials and composites, with
-            attention to synthesis, processing, surface
-            chemistry, and interfaces.
+            <span class="notranslate" data-scientific-term translate="no" lang="en">Ti₃AlCN</span>-derived <span class="notranslate" data-scientific-term translate="no" lang="en">Ti₃CNTₓ</span> <span class="notranslate" data-scientific-term translate="no" lang="en">MXenes</span> and functional composites,
+            studied through synthesis, processing, surface chemistry,
+            and interface characterization.
           </p>
 
           <a
@@ -892,7 +897,7 @@
 
         <!-- PERFORMANCE MODELLING -->
 
-        <article class="pathway-column modelling-column" id="search-performance-modelling">
+        <article class="pathway-column modelling-column" id="search-performance-modelling" data-impact-reveal>
           <p class="pathway-stage">Physics-Based Analysis</p>
 
           <h3>
@@ -915,7 +920,7 @@
 
         <!-- CRYSTAL GROWTH AND MAGNETIC MATERIALS -->
 
-        <article class="pathway-column magnetic-column" id="search-crystal-growth-magnetic-materials">
+        <article class="pathway-column magnetic-column" id="search-crystal-growth-magnetic-materials" data-impact-reveal>
           <p class="pathway-stage">Magnetic Oxides</p>
 
           <h3>
@@ -925,9 +930,9 @@
           </h3>
 
           <p class="pathway-description">
-            Magnetic-powder synthesis, <span class="notranslate" data-scientific-term translate="no" lang="en">cobalt substitution</span>,
-            and single-crystal growth, connecting structural
-            characterization with magnetic behaviour.
+            <span class="notranslate" data-scientific-term translate="no" lang="en">Co</span>-substituted <span class="notranslate" data-scientific-term translate="no" lang="en">MnGeTeO₆</span> powders and <span class="notranslate" data-scientific-term translate="no" lang="en">Mn₃Al₂Ge₃O₁₂</span>
+            single crystals, connecting synthesis and crystal growth
+            with structural and magnetic characterization.
           </p>
 
           <a class="pathway-link" href="magnetic-materials.html">
@@ -937,18 +942,33 @@
         </article>
 
       </div>
+          </div>
     </section>
 
-    <section id="academic-background" class="academic-background" aria-labelledby="background-heading">
+    <aside class="container home-lab-strip" id="national-lab-appointments" aria-labelledby="laboratories-heading">
+      <h2 id="laboratories-heading">National Laboratory Appointments</h2>
+      <a class="home-lab-link notranslate" data-impact-reveal href="experience.html#search-argonne-national-laboratory" translate="no" lang="en">
+        <time datetime="2025-06-23">23 June – 4 July 2025</time>
+        <strong>Argonne National Laboratory</strong>
+        <span>Visiting Research Student</span>
+      </a>
+      <a class="home-lab-link notranslate" data-impact-reveal href="experience.html#search-los-alamos-national-laboratory" translate="no" lang="en">
+        <time datetime="2025-08-04">4–15 August 2025</time>
+        <strong>Los Alamos National Laboratory</strong>
+        <span>Visiting Research Student</span>
+      </a>
+    </aside>
+
+    <section id="academic-background" class="container academic-background" aria-labelledby="background-heading">
       <p class="section-label">Education &amp; Background</p>
       <h2 id="background-heading">Academic Background</h2>
       <div class="academic-grid">
-        <div class="academic-biography">
+        <div class="academic-biography" data-impact-reveal>
           <p>My academic path began with Automobile Engineering at <a href="https://tcioe.edu.np/" class="notranslate" translate="no" lang="en">Thapathali Campus</a>, <span class="notranslate" data-scientific-term translate="no" lang="en">Institute of Engineering</span>, <span class="notranslate" data-scientific-term translate="no" lang="en">Tribhuvan University</span>, Nepal. That background in experimental fuel and engine research informs how I approach sample preparation, measurement, and interpretation in materials science.</p>
-          <p>At <a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a>, my graduate research brings together functional materials, crystal growth, and performance modelling. Visiting appointments at <a href="experience.html#national-laboratories">Argonne and Los Alamos National Laboratories</a> extended my experience in magnetic-domain analysis and single-crystal measurements.</p>
+          <p>At <a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a>, my graduate research brings together functional materials, crystal growth, and performance modelling.</p>
           <a class="academic-link" href="experience.html#research-grants">Research Grants &amp; Funding <span aria-hidden="true">→</span></a>
         </div>
-        <section class="education-history" id="education" aria-labelledby="education-heading">
+        <section class="education-history" data-impact-reveal id="education" aria-labelledby="education-heading">
           <h3 id="education-heading">Education</h3>
           <article class="education-entry graduate-degree" aria-labelledby="masters-heading" id="search-master-of-science-in-engineering">
             <p class="degree-period">2025–2026 · Thesis Defended</p>
@@ -978,9 +998,10 @@
 
     <section
       id="earlier-engineering"
-      class="earlier-work"
+      class="earlier-work home-engineering-band"
       aria-labelledby="earlier-heading"
     >
+      <div class="container">
       <p class="section-label">Earlier Work</p>
 
       <h2 id="earlier-heading">Earlier Engineering Work</h2>
@@ -989,7 +1010,7 @@
 
         <!-- VEHICLE PROJECTS -->
 
-        <article class="pathway-column vehicle-column" id="search-vehicular-design-simulation-fabrication">
+        <article class="pathway-column vehicle-column" id="search-vehicular-design-simulation-fabrication" data-impact-reveal>
           <p class="pathway-stage">Undergraduate Projects</p>
 
           <h3>
@@ -1012,7 +1033,7 @@
 
         <!-- ALTERNATIVE-FUEL RESEARCH -->
 
-        <article class="pathway-column fuel-column" id="search-alternative-fuels-engine-evaluation">
+        <article class="pathway-column fuel-column" id="search-alternative-fuels-engine-evaluation" data-impact-reveal>
           <p class="pathway-stage">Undergraduate Research</p>
 
           <h3>
@@ -1042,16 +1063,17 @@
           Teaching &amp; Mentorship
         </a>
       </p>
+          </div>
     </section>
     <!-- SELECTED PUBLICATIONS -->
 
-    <section aria-labelledby="publications-heading" id="search-selected-publications">
+    <section class="container" aria-labelledby="publications-heading" id="search-selected-publications">
       <div class="section-heading">
         <h2 id="publications-heading">Selected Publications</h2>
         <a href="publications.html">Publication List</a>
       </div>
 
-      <article class="publication notranslate" id="search-effect-of-cuo-nanoparticles-in-pine-oildiesel-blends-on-performance-combustion-and-emissio" translate="no" lang="en">
+      <article class="publication notranslate" id="search-effect-of-cuo-nanoparticles-in-pine-oildiesel-blends-on-performance-combustion-and-emissio" translate="no" lang="en" data-impact-reveal>
         <h3>
           Effect of CuO nanoparticles in pine oil–diesel blends
           on performance, combustion, and emissions
@@ -1065,7 +1087,7 @@
         </a>
       </article>
 
-      <article class="publication notranslate" id="search-evaluation-of-performance-combustion-and-emission-characteristics-of-blends-of-soybean-bio" translate="no" lang="en">
+      <article class="publication notranslate" id="search-evaluation-of-performance-combustion-and-emission-characteristics-of-blends-of-soybean-bio" translate="no" lang="en" data-impact-reveal>
         <h3>
           Evaluation of performance, combustion and emission
           characteristics of blends of soybean biodiesel
@@ -1083,7 +1105,7 @@
         </a>
       </article>
 
-      <article class="publication notranslate" id="search-effect-of-green-synthesized-zinc-oxide-nano-additives-and-rice-bran-oil-biodiesel-blend-on" translate="no" lang="en">
+      <article class="publication notranslate" id="search-effect-of-green-synthesized-zinc-oxide-nano-additives-and-rice-bran-oil-biodiesel-blend-on" translate="no" lang="en" data-impact-reveal>
         <h3>
           Effect of green synthesized zinc oxide nano additives
           and rice bran oil biodiesel blend on performance
