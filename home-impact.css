@@ -127,6 +127,27 @@ body[data-work-page="index"] .publication p { font-size: 13px; line-height: 1.8;
 body[data-work-page="index"] .publication > a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #cfdddc; font-size: 12px; text-decoration: none; }
 body[data-work-page="index"] .publication > a:hover { background: #203647; color: #fff; border-color: #203647; }
 
+/* Use the desktop canvas, while keeping individual text blocks readable. */
+@media (min-width: 1200px) {
+  body[data-work-page="index"] { --home-content-width: min(2200px, calc(100% - clamp(64px, 8vw, 240px))); }
+  body[data-work-page="index"] .container,
+  body[data-work-page="index"] .rlk-header .rlk-header-inner,
+  body[data-work-page="index"] .rlk-header .rlk-language-switch { width: var(--home-content-width); }
+  body[data-work-page="index"] .hero { gap: clamp(64px, 5vw, 120px); }
+  body[data-work-page="index"] .hero h1 { font-size: clamp(108px, 6vw, 144px); }
+  body[data-work-page="index"] .hero .introduction { max-width: 58ch; font-size: clamp(18px, 1.05vw, 22px); }
+  body[data-work-page="index"] .portrait { max-width: clamp(440px, 28vw, 640px); }
+  body[data-work-page="index"] .pathway-columns { gap: clamp(44px, 3.5vw, 84px); }
+  body[data-work-page="index"] #research-pathways .pathway-column h3,
+  body[data-work-page="index"] #research-pathways .pathway-column h3 a { font-size: clamp(29px, 1.6vw, 36px); }
+  body[data-work-page="index"] #research-pathways .pathway-description,
+  body[data-work-page="index"] #earlier-engineering .pathway-description { max-width: 56ch; font-size: clamp(15px, .9vw, 18px); }
+  body[data-work-page="index"] .home-lab-link strong { font-size: clamp(30px, 1.8vw, 38px); }
+  body[data-work-page="index"] .home-lab-link .lab-description { max-width: 58ch; font-size: clamp(15px, .9vw, 18px); }
+  body[data-work-page="index"] .academic-biography p { max-width: 64ch; }
+  body[data-work-page="index"] .publication h3 { max-width: 60ch; }
+}
+
 .impact-reading-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 1000; background: #166c70; transform: scaleX(0); transform-origin: left; pointer-events: none; }
 body[data-work-page="index"] [data-impact-state="pending"] { opacity: 0; transform: translateY(16px); }
 body[data-work-page="index"] [data-impact-reveal] { transition: opacity .65s ease, transform .65s cubic-bezier(.2,.65,.3,1); }
