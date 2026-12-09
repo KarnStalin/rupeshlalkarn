@@ -50,7 +50,7 @@
   });
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const canOrient = typeof DOMMatrix !== 'undefined';
-  const faces = [...panel.querySelectorAll('.rlk-cube-face')].map(node => ({ node, matrix: null, material: node.classList.contains('rlk-cube-front') ? 'research' : node.classList.contains('rlk-cube-top') ? 'learning' : node.classList.contains('rlk-cube-right') ? 'knowledge' : null }));
+  const faces = [...panel.querySelectorAll('.rlk-cube-face')].map(node => ({ node, matrix: null, material: materials.find(material => node.classList.contains(`rlk-cube-${material}`)) }));
   // The same three readable views repeat; no inverted faces or full-turn jumps.
   const poses = [[-18, -24], [-68, -24], [-18, -72]];
   const cycle = 24000;
@@ -62,6 +62,11 @@
   let currentMaterial = null;
   let hovered = false;
   let inView = !('IntersectionObserver' in window);
+  let manualPose = null;
+  let pointer = null;
+  let suppressClick = false;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const wrapAngle = value => ((value + 180) % 360 + 360) % 360 - 180;
   function refreshGeometry() {
     if (!canOrient) return;
     perspective = parseFloat(getComputedStyle(stage).perspective) || 1100;
@@ -89,13 +94,18 @@
   }
   function paint() {
     if (!canOrient) return;
-    const { pitch, yaw, index, progress, pop } = motionAt(elapsed);
+    const automatic = motionAt(elapsed);
+    const { pitch, yaw } = manualPose || automatic;
     const rotation = new DOMMatrix().rotateSelf(pitch, 0, 0).rotateSelf(0, yaw, 0);
     // Geometry, atoms, photographs and labels update together in a single paint.
     object.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
     panel.style.setProperty('--cube-pitch', `${pitch}deg`);
     panel.style.setProperty('--cube-yaw', `${yaw}deg`);
-    const featured = materials[progress < .5 ? index : (index + 1) % materials.length];
+    const leading = manualPose ? faces.reduce((best, face) => {
+      const facing = rotation.multiply(face.matrix).m33;
+      return !best || facing > best.facing ? { face, facing } : best;
+    }, null) : null;
+    const featured = leading ? leading.face.material : materials[automatic.progress < .5 ? automatic.index : (automatic.index + 1) % materials.length];
     if (featured !== currentMaterial) {
       currentMaterial = featured;
       panel.dataset.featuredFace = featured;
@@ -106,7 +116,10 @@
       const facing = m.m33 - halfSize / perspective;
       const readability = Math.max(0, Math.min(1, (facing - .06) / .10));
       node.style.setProperty('--face-readability', readability);
-      const lift = preference.matches ? (material === featured ? .45 : 0) : (material === materials[index] ? pop : 0);
+      // During direct manipulation, keep the raised lettering subtle and contained.
+      const lift = manualPose ? (node === leading.face.node ? .3 * clamp((facing - .75) / .2, 0, 1) : 0)
+        : preference.matches ? (material === featured && facing > 0 ? .45 : 0)
+        : (material === materials[automatic.index] && facing > 0 ? automatic.pop : 0);
       node.style.setProperty('--letter-pop', lift);
       const distance = 1 - m.m43 / perspective;
       const ux = m.m11 * distance + m.m41 * m.m13 / perspective;
@@ -135,7 +148,7 @@
   function update() {
     // Touch focus can persist after Back; only keyboard focus should hold rotation.
     const focused = panel.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-    const running = canOrient && !preference.matches && !hovered && !focused && inView && !document.hidden;
+    const running = canOrient && !manualPose && !pointer && !preference.matches && !hovered && !focused && inView && !document.hidden;
     panel.dataset.cubeState = running ? 'running' : 'paused';
     if (running && !frameId) {
       previousTime = null;
@@ -148,7 +161,77 @@
   }
   function resize() { refreshGeometry(); paint(); }
   panel.dataset.cubeReady = '';
+  panel.dataset.cubeControl = 'automatic';
   resize();
+  if (canOrient) {
+    stage.tabIndex = 0;
+    stage.setAttribute('role', 'group');
+    stage.setAttribute('aria-label', 'Interactive RLK cube. Drag to rotate, or use the arrow keys. Home resets the view. Select a face to explore.');
+    stage.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight Home');
+    stage.addEventListener('dragstart', event => event.preventDefault());
+    stage.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || pointer) return;
+      if (event.pointerType === 'touch' && !event.target.closest('.rlk-cube-object')) return;
+      suppressClick = false;
+      const pose = manualPose || motionAt(elapsed);
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch: pose.pitch, yaw: pose.yaw, moved: false };
+      update();
+    });
+    stage.addEventListener('pointermove', event => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+      if (!pointer.moved && Math.hypot(dx, dy) < 6) return;
+      if (!pointer.moved) {
+        pointer.moved = true;
+        suppressClick = true;
+        stage.setPointerCapture(event.pointerId);
+        panel.dataset.cubeControl = 'manual';
+        panel.dataset.cubeDragging = '';
+      }
+      event.preventDefault();
+      const sensitivity = 140 / Math.max(174, halfSize * 2);
+      manualPose = { pitch: clamp(pointer.pitch - dy * sensitivity, -80, 80), yaw: wrapAngle(pointer.yaw + dx * sensitivity) };
+      paint();
+    });
+    const endPointer = event => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const id = pointer.id;
+      pointer = null;
+      delete panel.dataset.cubeDragging;
+      if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+      update();
+    };
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
+    stage.addEventListener('lostpointercapture', event => {
+      if (event.target === stage) endPointer(event);
+    });
+    // A release outside the stage must never leave the automatic animation stuck.
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
+    window.addEventListener('blur', () => {
+      if (pointer) endPointer({ pointerId: pointer.id });
+    });
+    stage.addEventListener('click', event => {
+      if (suppressClick && event.detail !== 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    stage.addEventListener('keydown', event => {
+      if (event.target !== stage || event.altKey || event.ctrlKey || event.metaKey) return;
+      const turns = { ArrowLeft: [0, -12], ArrowRight: [0, 12], ArrowUp: [-12, 0], ArrowDown: [12, 0] };
+      if (!turns[event.key] && event.key !== 'Home') return;
+      event.preventDefault();
+      const pose = manualPose || motionAt(elapsed);
+      const [dp, dy] = turns[event.key] || [0, 0];
+      manualPose = event.key === 'Home' ? { pitch: poses[0][0], yaw: poses[0][1] }
+        : { pitch: clamp(pose.pitch + dp, -80, 80), yaw: wrapAngle(pose.yaw + dy) };
+      panel.dataset.cubeControl = 'manual';
+      paint();
+      update();
+    });
+  }
   addEventListener('resize', resize);
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   stage.addEventListener('pointerenter', event => {

@@ -112,3 +112,11 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 
 /* A light caption backing adds contrast without moving the text or changing its bounds. */
 .rlk-cube-label::before { content: ''; position: absolute; inset: -3px -7px; z-index: -1; border: 1px solid #fffffff2; border-radius: 4px; background: #fffffff0; box-shadow: 0 2px 7px #17304826; pointer-events: none; }
+
+/* Touch gestures are captured on the cube, leaving the surrounding page scrollable. */
+[data-cube-ready] .rlk-cube-stage { cursor: grab; user-select: none; -webkit-user-select: none; }
+[data-cube-ready] .rlk-cube-object { touch-action: none; }
+[data-cube-ready] .rlk-cube-face { cursor: inherit; }
+[data-cube-dragging] .rlk-cube-stage { cursor: grabbing; }
+[data-cube-dragging] .rlk-cube-face:hover { outline: none; }
+.rlk-cube-stage:focus-visible { outline: 2px solid #1557d2; outline-offset: 4px; border-radius: 8px; }
