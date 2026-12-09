@@ -26,7 +26,7 @@
         bond.setAttribute('aria-hidden', 'true');
         bond.style.setProperty('--bond-first', first);
         bond.style.setProperty('--bond-second', second);
-        const light = [.90, .96, 1.10, 1.20, 1.10, .97, .90, .84, .80, .77, .79, .82, .85, .88, .90, .90];
+        const light = [.92, 1.08, 1.45, 1.62, 1.18, .98, .92, .88, .84, .80, .82, .85, .88, .90, .92, .92];
         for (let side = 0; side < 16; side++) {
           const facet = document.createElement('span');
           facet.className = 'rlk-cell-bond-facet';
