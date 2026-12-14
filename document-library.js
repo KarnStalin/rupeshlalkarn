@@ -39,6 +39,7 @@
     const node = $(selector);
     if (!node) return;
     node.textContent = text;
+    if (selector === '#library-notice') node.hidden = !text;
     node.dataset.error = String(error);
   }
   function element(tag, text, className) {
@@ -179,7 +180,7 @@
     }
   }
   document.querySelectorAll('[data-connected]').forEach(node => { node.hidden = false; });
-  $('#library-notice').textContent = page === 'owner' ? 'Only the verified owner account can approve requests or manage private files.' : 'Request access with your name, email and purpose. No account or email verification is needed. If approved, you will receive a private reading link by email.';
+  if (page === 'owner') $('#library-notice').textContent = 'Only the verified owner account can approve requests or manage private files.';
   renderSession();
   if (page === 'owner') {
   $('#email-form').addEventListener('submit', event => {
