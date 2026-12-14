@@ -34,6 +34,16 @@
   const image = dialog.querySelector('img');
   const status = dialog.querySelector('.graduation-viewer-status');
   const title = dialog.querySelector('h2');
+  const header = dialog.querySelector('.graduation-viewer-top');
+  function fitHeader() {
+    if (!dialog.open) return;
+    const style = getComputedStyle(dialog);
+    const chrome = header.getBoundingClientRect().height + parseFloat(getComputedStyle(header).marginBottom)
+      + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+      + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth) + 24;
+    dialog.style.setProperty('--viewer-chrome', `${Math.ceil(chrome)}px`);
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitHeader).observe(header);
   let active = collections[0];
   let current = 0;
   let opener = active.openers[0];
@@ -55,6 +65,7 @@
     title.textContent = active.title;
     show(index);
     if (!dialog.open) dialog.showModal();
+    fitHeader();
     document.documentElement.classList.add('graduation-viewer-open');
   }
   function bind(link, collection, index, trigger) {
