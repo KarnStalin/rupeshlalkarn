@@ -1,8 +1,8 @@
-/* Graduation photos open only from the master's education entry. */
-.graduation-date-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c8b1eb; border-radius: 6px; background: #f4edff; color: #6330aa; font-weight: 600; text-decoration: none; }
-.graduation-date-link:hover { border-color: #7c3dd4; background: #ebe0ff; color: #51218f; }
-.graduation-date-link:focus-visible { outline: 2px solid #1557d2; outline-offset: 3px; }
-.graduation-gallery[hidden] { display: none !important; }
+/* Degree-entry photo viewers; source photographs stay hidden. */
+.graduation-date-link, .thesis-snaps-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c8b1eb; border-radius: 6px; background: #f4edff; color: #6330aa; font-weight: 600; text-decoration: none; }
+.graduation-date-link:hover, .thesis-snaps-link:hover { border-color: #7c3dd4; background: #ebe0ff; color: #51218f; }
+.graduation-date-link:focus-visible, .thesis-snaps-link:focus-visible { outline: 2px solid #1557d2; outline-offset: 3px; }
+[data-photo-gallery][hidden] { display: none !important; }
 html.graduation-viewer-open { overflow: hidden; }
 .graduation-viewer { box-sizing: border-box; width: min(920px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 18px; border: 1px solid #cad8ec; border-radius: 10px; background: #f8fbff; color: #17365e; box-shadow: 0 20px 80px #07182b66; }
 .graduation-viewer::backdrop { background: #0a1933d9; }
@@ -19,4 +19,4 @@ html.graduation-viewer-open { overflow: hidden; }
   .graduation-viewer { padding: 14px; }
   .graduation-viewer .graduation-viewer-title { font-size: 22px; }
 }
-@media print { .graduation-date-link, .graduation-viewer { display: none; } }
+@media print { .graduation-date-link, .thesis-snaps-link, .graduation-viewer { display: none; } }
