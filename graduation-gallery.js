@@ -19,13 +19,17 @@
       <button type="button" data-viewer-close autofocus>Close</button>
     </div>
     <figure>
-      <img alt="">
+      <div class="graduation-viewer-stage">
+        <img alt="">
+        <button type="button" class="graduation-viewer-arrow graduation-viewer-previous" data-viewer-previous aria-label="Previous photo" title="Previous photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="graduation-viewer-arrow graduation-viewer-next" data-viewer-next aria-label="Next photo" title="Next photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
       <figcaption aria-live="polite"></figcaption>
-    </figure>
-    <div class="graduation-viewer-controls">
-      <button type="button" data-viewer-previous aria-label="Previous photo">← Previous</button>
-      <button type="button" data-viewer-next aria-label="Next photo">Next →</button>
-    </div>`;
+    </figure>`;
   document.body.appendChild(dialog);
   const image = dialog.querySelector('img');
   const caption = dialog.querySelector('figcaption');
