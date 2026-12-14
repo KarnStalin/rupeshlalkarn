@@ -1,7 +1,48 @@
 /* Progressive enhancement: the image links also work without JavaScript. */
 (() => {
   const gallery = document.querySelector('[data-graduation-gallery]');
-  if (!gallery || typeof HTMLDialogElement === 'undefined') return;
+  if (!gallery) return;
+  const tabs = [...document.querySelectorAll('.academic-tabs [role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  function activate(tab, writeHash = false) {
+    tabs.forEach((item, index) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      panels[index].hidden = !selected;
+    });
+    if (writeHash) {
+      const url = new URL(location.href);
+      url.hash = tab.getAttribute('aria-controls') === 'graduation' ? 'graduation' : 'education';
+      history.replaceState(history.state, '', url);
+    }
+  }
+  function revealHash() {
+    let target;
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+    catch { return; }
+    if (!target) return;
+    const index = panels.findIndex(panel => panel.contains(target));
+    if (index < 0) return;
+    activate(tabs[index]);
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab, true));
+    tab.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+        : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
+        : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+      if (next < 0) return;
+      event.preventDefault();
+      activate(tabs[next], true);
+      tabs[next].focus();
+    });
+  });
+  revealHash();
+  addEventListener('hashchange', revealHash);
+  if (typeof HTMLDialogElement === 'undefined') return;
   const links = [...gallery.querySelectorAll('[data-graduation-photo]')];
   if (!links.length) return;
   const dialog = document.createElement('dialog');

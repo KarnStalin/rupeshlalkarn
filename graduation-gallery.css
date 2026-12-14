@@ -1,4 +1,11 @@
 /* Full photographs, with one featured portrait and a compact supporting gallery. */
+.academic-tabs { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 28px; border-bottom: 1px solid #d1dff0; }
+.academic-tabs [role="tab"] { min-height: 44px; padding: 10px 0; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: #52647d; font: 600 15px/1.5 var(--sans); cursor: pointer; }
+.academic-tabs [role="tab"][aria-selected="true"] { border-bottom-color: #1557d2; color: #1557d2; }
+.academic-tabs [role="tab"]:hover { color: #7139b9; }
+.academic-tabs [role="tab"]:focus-visible { outline: 2px solid #1557d2; outline-offset: 4px; border-radius: 2px; }
+[data-academic-panel][hidden] { display: none !important; }
+.graduation-gallery[data-academic-panel] { margin-top: 0; padding-top: 0; border-top: 0; }
 .graduation-gallery { margin-top: 40px; padding-top: 32px; border-top: 1px solid #d1dff0; }
 .graduation-header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
 .graduation-header .graduation-eyebrow { margin: 0 0 8px; color: #7139b9; font: 700 11px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; }

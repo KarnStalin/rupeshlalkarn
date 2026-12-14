@@ -788,8 +788,8 @@
   <link rel="stylesheet" href="rlk-cube.css?v=20261214-raised-lettering">
   <link rel="stylesheet" href="identity-banner.css?v=20261208-knowledge-photo">
   <link rel="stylesheet" href="home-colours.css?v=20261209-colour-refresh">
-  <link rel="stylesheet" href="graduation-gallery.css?v=20261214">
-  <script src="graduation-gallery.js?v=20261214" defer></script>
+  <link rel="stylesheet" href="graduation-gallery.css?v=20261214-tabs">
+  <script src="graduation-gallery.js?v=20261214-tabs" defer></script>
 </head>
 
 <body data-work-theme="materials" data-work-page="index">
@@ -1006,7 +1006,11 @@
     <section id="academic-background" class="container academic-background" aria-labelledby="background-heading">
       <p class="section-label">Education &amp; Background</p>
       <h2 id="background-heading">Academic Background</h2>
-      <div class="academic-grid">
+      <div class="academic-tabs" role="tablist" aria-label="Academic background">
+        <button type="button" id="academic-education-tab" role="tab" aria-selected="true" aria-controls="academic-education-panel">Education</button>
+        <button type="button" id="academic-graduation-tab" role="tab" aria-selected="false" aria-controls="graduation" tabindex="-1">Graduation Snaps</button>
+      </div>
+      <div class="academic-grid" id="academic-education-panel" role="tabpanel" aria-labelledby="academic-education-tab" data-academic-panel>
         <div class="academic-biography" data-impact-reveal>
           <p>My academic path began with Automobile Engineering at <a href="https://tcioe.edu.np/" class="notranslate" translate="no" lang="en">Thapathali Campus</a>, <span class="notranslate" data-scientific-term translate="no" lang="en">Institute of Engineering</span>, <span class="notranslate" data-scientific-term translate="no" lang="en">Tribhuvan University</span>, Nepal. That background in experimental fuel and engine research informs how I approach sample preparation, measurement, and interpretation in materials science.</p>
           <p>At <a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a>, my graduate research brings together functional materials, crystal growth, and performance modelling.</p>
@@ -1032,11 +1036,11 @@
           </article>
         </section>
       </div>
-      <section class="graduation-gallery" id="graduation" aria-labelledby="graduation-heading" data-graduation-gallery>
+      <section class="graduation-gallery" id="graduation" role="tabpanel" aria-labelledby="academic-graduation-tab" data-academic-panel data-graduation-gallery hidden>
         <div class="graduation-header">
           <div>
             <p class="graduation-eyebrow">Academic Milestone</p>
-            <h3 id="graduation-heading">Graduation · 2026</h3>
+            <h3 id="graduation-heading">Graduation Snaps</h3>
           </div>
           <p class="graduation-summary"><span class="notranslate" translate="no" lang="en">Master of Science in Engineering</span> · Mechanical Engineering Concentration<br><a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a> · <time datetime="2026-12-10">December 10, 2026</time></p>
         </div>
