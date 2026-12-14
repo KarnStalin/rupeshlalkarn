@@ -28,11 +28,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
         </button>
       </div>
-      <figcaption aria-live="polite"></figcaption>
-    </figure>`;
+    </figure>
+    <span class="graduation-viewer-status" role="status" aria-live="polite"></span>`;
   document.body.appendChild(dialog);
   const image = dialog.querySelector('img');
-  const caption = dialog.querySelector('figcaption');
+  const status = dialog.querySelector('.graduation-viewer-status');
   const title = dialog.querySelector('h2');
   let active = collections[0];
   let current = 0;
@@ -41,11 +41,13 @@
     current = (index + active.links.length) % active.links.length;
     const link = active.links[current];
     const source = link.querySelector('img');
+    const ratio = Number(source.getAttribute('width')) / Number(source.getAttribute('height'));
+    dialog.style.setProperty('--photo-ratio', ratio);
     image.alt = source.alt;
     image.width = 1440;
     image.height = Math.round(1440 * Number(source.getAttribute('height')) / Number(source.getAttribute('width')));
     image.src = link.href;
-    caption.textContent = `${current + 1} / ${active.links.length} · ${link.closest('figure').querySelector('figcaption').textContent.trim()}`;
+    status.textContent = `Photo ${current + 1} of ${active.links.length}`;
   }
   function open(collection, index, trigger = collection.openers[0]) {
     active = collection;
