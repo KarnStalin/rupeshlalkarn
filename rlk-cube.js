@@ -101,7 +101,9 @@
     object.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
     panel.style.setProperty('--cube-pitch', `${pitch}deg`);
     panel.style.setProperty('--cube-yaw', `${yaw}deg`);
-    const leading = manualPose ? faces.reduce((best, face) => {
+    const inspecting = manualPose || hovered || preference.matches
+      || (panel.contains(document.activeElement) && document.activeElement.matches(':focus-visible'));
+    const leading = inspecting ? faces.reduce((best, face) => {
       const facing = rotation.multiply(face.matrix).m33;
       return !best || facing > best.facing ? { face, facing } : best;
     }, null) : null;
@@ -116,9 +118,12 @@
       const facing = m.m33 - halfSize / perspective;
       const readability = Math.max(0, Math.min(1, (facing - .06) / .10));
       node.style.setProperty('--face-readability', readability);
-      // During direct manipulation, keep the raised lettering subtle and contained.
-      const lift = manualPose ? (node === leading.face.node ? .3 * clamp((facing - .75) / .2, 0, 1) : 0)
-        : preference.matches ? (material === featured && facing > 0 ? .45 : 0)
+      // The forward-facing lettering stays raised when the visitor inspects or turns
+      // the cube. Use the face normal, not its perspective-adjusted readability:
+      // subtracting the half-size previously erased the lift at ordinary angles.
+      const approach = clamp((m.m33 - .45) / .45, 0, 1);
+      const inspectionLift = approach * approach * (3 - 2 * approach);
+      const lift = inspecting ? inspectionLift
         : (material === materials[automatic.index] && facing > 0 ? automatic.pop : 0);
       node.style.setProperty('--letter-pop', lift);
       const distance = 1 - m.m43 / perspective;
@@ -235,11 +240,12 @@
   addEventListener('resize', resize);
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   stage.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') { hovered = true; update(); }
+    if (event.pointerType === 'mouse') { hovered = true; paint(); update(); }
   });
-  stage.addEventListener('pointerleave', () => { hovered = false; update(); });
-  panel.addEventListener('focusin', update);
-  panel.addEventListener('focusout', () => setTimeout(update, 0));
+  stage.addEventListener('pointerleave', () => { hovered = false; paint(); update(); });
+  const updateFocus = () => { paint(); update(); };
+  panel.addEventListener('focusin', updateFocus);
+  panel.addEventListener('focusout', () => setTimeout(updateFocus, 0));
   document.addEventListener('visibilitychange', update);
   addEventListener('pageshow', update);
   const changePreference = () => { paint(); update(); };
