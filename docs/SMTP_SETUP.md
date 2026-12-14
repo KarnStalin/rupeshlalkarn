@@ -56,3 +56,15 @@ For any future deployment, keep sign-in disabled until these steps are complete.
 This project has completed owner verification and now uses its live sign-in flow.
 
 Official instructions: https://resend.com/docs/send-with-supabase-smtp
+
+## Automatic request and approval emails
+
+These emails use the Resend API separately from Supabase Auth SMTP. In
+[Resend API Keys](https://resend.com/api-keys), create **Library Notifications**
+with **Sending access** restricted to `rlk.com.np`. Copy the full key when it is
+created and save it directly as `RESEND_API_KEY` in Supabase → Edge Functions →
+Secrets. The full key cannot be revealed later; create a replacement if lost.
+If a key is exposed, delete it in Resend and replace the saved Supabase secret.
+Keep the separate **Supabase Document Library** SMTP key active.
+
+The automated sender is `Rupesh Lal Karn <library@rlk.com.np>`.

@@ -1,5 +1,4 @@
-/* Public catalog and authenticated library. Authorization is enforced by SQL
-   policies and the document-access function, never by this interface. */
+/* Anonymous requests; owner-only administration. Authorization stays on the server. */
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
@@ -29,7 +28,7 @@
   const project = config.supabaseUrl.replace(/\/$/, '');
   const key = config.publishableKey;
   try {
-    session = JSON.parse(sessionStorage.getItem(sessionKey));
+    session = page === 'owner' ? JSON.parse(sessionStorage.getItem(sessionKey)) : null;
     if (!session || typeof session.token !== 'string' || session.expiresAt <= Date.now()) session = null;
   } catch { session = null; }
   function saveSession(value) {
@@ -38,6 +37,7 @@
   }
   function feedback(selector, text, error = false) {
     const node = $(selector);
+    if (!node) return;
     node.textContent = text;
     node.dataset.error = String(error);
   }
@@ -71,6 +71,7 @@
     finally { button.disabled = false; }
   }
   function renderSession() {
+    if (page !== 'owner') return;
     $('#email-form').hidden = Boolean(session);
     $('#code-form').hidden = true;
     $('#session-panel').hidden = !session;
@@ -80,21 +81,12 @@
   const date = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   function state(request) { return request.status === 'approved' && Date.parse(request.expires_at) <= Date.now() ? 'expired' : request.status; }
   function requestLink(doc) {
-    const link = element('a', session ? 'Request access →' : 'Sign in to request →', 'library-button');
-    link.href = '#library-access';
-    link.addEventListener('click', event => {
-      event.preventDefault(); selected = doc;
-      if (!session) {
-        $('#library-access').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        feedback('#auth-message', `Verify your email to request “${doc.title}”.`);
-        $('#reader-email').focus({ preventScroll: true });
-      } else {
-        $('#request-document').textContent = doc.title;
-        feedback('#request-message', '');
-        $('#request-dialog').showModal();
-      }
+    const button = element('button', 'Request access →', 'library-button'); button.type = 'button';
+    button.addEventListener('click', () => {
+      selected = doc; $('#request-document').textContent = doc.title;
+      feedback('#request-message', ''); $('#request-dialog').showModal();
     });
-    return link;
+    return button;
   }
   function renderCatalog() {
     const root = $('#library-catalog');
@@ -107,39 +99,27 @@
       const outline = document.createElementNS('http://www.w3.org/2000/svg', 'path'); outline.setAttribute('d', 'M9 3h22l10 10v44H9zM31 3v12h10M17 29h16M17 37h16M17 45h10'); icon.append(outline); spine.prepend(icon);
       const details = element('div', undefined, 'document-details');
       const title = element('h2', doc.title, 'notranslate'); title.setAttribute('translate', 'no'); title.lang = 'en';
-      const request = requests.find(item => item.document_id === doc.id);
       const actions = element('div', undefined, 'library-actions');
-      let availability = 'Available upon request';
-      let statusText = '';
-      if (request && state(request) === 'approved') {
-        availability = 'Access approved'; statusText = `Available until ${date(request.expires_at)}.`;
-        const open = element('button', 'Open document →', 'library-button'); open.type = 'button';
-        open.addEventListener('click', () => openDocument(doc.id)); actions.append(open);
-      } else if (request && state(request) === 'pending') {
-        availability = 'Request under review'; statusText = 'Return here with this email to check your request.';
-      } else {
-        if (request) statusText = { expired: 'Your previous access period has ended.', denied: 'Your previous request was not approved.', revoked: 'Your previous access has been revoked.' }[state(request)] || '';
-        actions.append(requestLink(doc));
-      }
+      const availability = 'Available upon request';
+      actions.append(requestLink(doc));
       const scope = { 'masters-thesis': 'masters-thesis.html', 'undergraduate-report': 'undergraduate-project.html' }[doc.id];
       if (scope) { const link = element('a', 'Scope & methods'); link.href = scope; actions.append(link); }
-      details.append(element('p', `${doc.category} · ${doc.year}`, 'eyebrow'), title, element('p', doc.description), element('p', availability, 'document-availability'), actions, element('p', statusText, 'library-small'));
+      details.append(element('p', `${doc.category} · ${doc.year}`, 'eyebrow'), title, element('p', doc.description), element('p', availability, 'document-availability'), actions);
       card.append(spine, details); root.append(card);
     }
     if (!catalog.length) root.append(element('p', 'No documents are currently listed.'));
   }
   async function refresh() {
     catalog = await api('/rest/v1/document_catalog?select=id,title,category,year,description,published&order=year.desc,id.asc');
-    requests = session ? await api('/rest/v1/document_requests?select=*&order=requested_at.desc') : [];
     if (page === 'owner') await loadOwner(); else renderCatalog();
   }
   async function openDocument(id) {
     const tab = window.open('about:blank', '_blank');
     if (tab) tab.opener = null;
     try {
-      const result = await api('/functions/v1/document-access', { method: 'POST', json: { documentId: id } });
-      const url = new URL(result.url);
-      if (url.origin !== project || !url.pathname.startsWith('/storage/v1/object/sign/')) throw new Error('The document link could not be verified.');
+      const result = await api('/functions/v1/library-workflow', { method: 'POST', json: { action: 'preview', documentId: id } });
+      const url = new URL(result.readingUrl);
+      if (url.origin !== location.origin || url.pathname !== '/document-reader.html') throw new Error('The document link could not be verified.');
       if (tab) tab.location.replace(url.href); else throw new Error('Allow a new browser tab to open the document.');
     } catch (error) {
       if (tab) tab.close();
@@ -150,6 +130,7 @@
     if (!session) return;
     owner = await api('/rest/v1/rpc/is_library_owner', { method: 'POST', json: {} });
     if (!owner) { feedback('#auth-message', 'This verified account does not have owner access.', true); return; }
+    requests = await api('/rest/v1/reading_requests?select=*&order=requested_at.desc');
     $('#owner-workspace').hidden = false;
     feedback('#auth-message', 'Owner access verified.');
     const files = await api('/rest/v1/document_files?select=document_id,original_name,storage_path,updated_at');
@@ -164,18 +145,26 @@
       const duration = element('select'); duration.setAttribute('aria-label', `Access period for ${request.email}`);
       for (const [hours, label] of [[1,'1 hour'],[24,'24 hours'],[168,'7 days'],[720,'30 days']]) { const option = element('option', label); option.value = hours; option.selected = hours === 24; duration.append(option); }
       actions.append(duration);
-      for (const [decision, label] of [['approved','Approve access'],['denied','Decline'],['revoked','Revoke access']]) {
-        if (decision === 'revoked' && request.status !== 'approved') continue;
+      const decisions = [['approved', state(request) === 'approved' ? 'Extend & email' : 'Approve & email']];
+      if (state(request) === 'pending') decisions.push(['denied', 'Decline']);
+      if (state(request) === 'approved') decisions.push(['resend', 'Send new link'], ['revoked', 'Revoke access']);
+      for (const [decision, label] of decisions) {
         const button = element('button', label, decision === 'approved' ? 'library-button' : 'library-secondary'); button.type = 'button';
         button.addEventListener('click', () => busy(button, async () => {
-          await api('/rest/v1/rpc/review_document_request', { method: 'POST', json: { p_request_id: request.id, p_decision: decision, p_expires_at: decision === 'approved' ? new Date(Date.now() + Number(duration.value) * 3600000).toISOString() : null } });
-          await refresh(); feedback('#owner-message', 'Access decision saved.');
+          button.dataset.operation ||= crypto.randomUUID();
+          const result = await api('/functions/v1/library-workflow', { method: 'POST', json: { action: 'review', requestId: request.id, decision, hours: Number(duration.value), operationId: button.dataset.operation } });
+          await refresh(); feedback('#owner-message', ['approved','resend'].includes(decision) ? (result.emailSent ? 'Access saved. The reading link has been emailed to the reader.' : 'Access saved. Email is queued for delivery; use Retry email if needed.') : 'Access decision saved.');
         }, '#owner-message')); actions.append(button);
       }
       if (state(request) === 'approved') {
-        const notify = element('a', 'Notify reader by email');
-        notify.href = `mailto:${encodeURIComponent(request.email)}?subject=${encodeURIComponent('Document access approved')}&body=${encodeURIComponent(`Your access to “${doc?.title || request.document_id}” is approved until ${date(request.expires_at)}.\n\nOpen https://rlk.com.np/documents.html#${request.document_id} and verify this email address to read it.\n\nRupesh Lal Karn`)}`;
-        actions.append(notify);
+        card.append(element('p', request.approval_emailed_at ? `Reading link emailed ${date(request.approval_emailed_at)}.` : 'Approval email awaiting delivery.', 'library-small'));
+        if (!request.approval_emailed_at) {
+          const retry = element('button', 'Retry email', 'library-secondary'); retry.type = 'button';
+          retry.addEventListener('click', () => busy(retry, async () => {
+            const result = await api('/functions/v1/library-workflow', { method: 'POST', json: { action: 'retry-mail', requestId: request.id } });
+            await refresh(); feedback('#owner-message', result.sent ? 'Email sent.' : 'Email is queued. Please try again shortly.');
+          }, '#owner-message')); actions.append(retry);
+        }
       }
       card.append(actions); list.append(card);
     }
@@ -190,8 +179,9 @@
     }
   }
   document.querySelectorAll('[data-connected]').forEach(node => { node.hidden = false; });
-  $('#library-notice').textContent = page === 'owner' ? 'Only the verified owner account can approve requests or manage private files.' : 'Verify your email to request access. Approved documents are available here for the period granted by the author.';
+  $('#library-notice').textContent = page === 'owner' ? 'Only the verified owner account can approve requests or manage private files.' : 'Request access with your name, email and purpose. No account or email verification is needed. If approved, you will receive a private reading link by email.';
   renderSession();
+  if (page === 'owner') {
   $('#email-form').addEventListener('submit', event => {
     event.preventDefault();
     busy(event.submitter, async () => {
@@ -208,9 +198,8 @@
       const result = await api('/auth/v1/verify', { method: 'POST', json: { email: loginEmail, token: $('#reader-code').value.trim(), type: 'email' } });
       if (!result.access_token || !result.user?.email || !result.expires_in) throw new Error('Email verification could not be completed.');
       saveSession({ token: result.access_token, email: result.user.email, expiresAt: Date.now() + result.expires_in * 1000 });
-      $('#reader-code').value = ''; renderSession(); feedback('#auth-message', 'Email verified. You can now request or open an approved document.');
+      $('#reader-code').value = ''; renderSession(); feedback('#auth-message', 'Owner email verified. Loading your workspace.');
       await refresh();
-      if (selected && page === 'reader') { $('#request-document').textContent = selected.title; $('#request-dialog').showModal(); }
     }, '#auth-message');
   });
   $('#sign-out').addEventListener('click', async () => {
@@ -218,15 +207,17 @@
     saveSession(null); requests = []; renderSession(); renderCatalog(); feedback('#auth-message', 'Signed out.');
   });
   $('#refresh-access').addEventListener('click', event => busy(event.currentTarget, refresh, '#auth-message'));
+  }
   if (page === 'reader') {
     $('[data-close-dialog]').addEventListener('click', () => $('#request-dialog').close());
     $('#request-form').addEventListener('submit', event => {
       event.preventDefault();
       busy(event.submitter, async () => {
-        if (!selected || !session) throw new Error('Verify your email first.');
-        await api('/rest/v1/rpc/request_document_access', { method: 'POST', json: { p_document_id: selected.id, p_name: $('#request-name').value.trim(), p_affiliation: $('#request-affiliation').value.trim(), p_purpose: $('#request-purpose').value.trim() } });
+        if (!selected) throw new Error('Choose a document first.');
+        const result = await api('/functions/v1/library-workflow', { method: 'POST', json: { action: 'request', documentId: selected.id, name: $('#request-name').value.trim(), email: $('#request-email').value.trim(), affiliation: $('#request-affiliation').value.trim(), purpose: $('#request-purpose').value.trim(), website: $('#request-website').value } });
         $('#request-dialog').close(); $('#request-form').reset(); selected = null;
-        await refresh(); feedback('#auth-message', 'Your request has been submitted for review. Return here with this email to check access.');
+        feedback('#library-notice', result.message || 'Request submitted. If approved, a private reading link will be emailed to you.');
+        $('#library-notice').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, '#request-message');
     });
   } else {
@@ -259,5 +250,5 @@
       }, '#catalog-message');
     });
   }
-  refresh().catch(error => { feedback('#auth-message', error.message, true); $('#library-notice').textContent = 'The document library could not be reached. Please try again, or contact Rupesh directly.'; });
+  refresh().catch(error => { feedback(page === 'owner' ? '#auth-message' : '#library-notice', error.message, true); $('#library-notice').textContent = 'The document library could not be reached. Please try again, or contact Rupesh directly.'; });
 })();

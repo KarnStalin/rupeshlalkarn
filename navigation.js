@@ -17,7 +17,8 @@
     "tricar.html": "projects.html",
     "gokart.html": "projects.html",
     "undergraduate-project.html": "projects.html",
-    "document-admin.html": "documents.html"
+    "document-admin.html": "documents.html",
+    "document-reader.html": "documents.html"
   };
   const header = document.querySelector("[data-rlk-header]");
   if (!header) return;

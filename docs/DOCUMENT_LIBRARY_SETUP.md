@@ -1,201 +1,116 @@
-# Activate the Research Document Library
+# Research Document Library
 
-The website interface is ready. Protected document access requires your own
-Supabase project and the setup below. Until connected, the public catalog's
-Request access links open an email request; the owner dashboard accepts no uploads.
+Public catalog: https://rlk.com.np/documents.html
 
-## Your project
+Owner dashboard: https://rlk.com.np/document-admin.html
 
-- Dashboard: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy
-- Project URL: `https://zfsksanbgtsqwghutkcy.supabase.co`
-- Project reference: `zfsksanbgtsqwghutkcy`
+The portfolio stays on GitHub Pages. Original PDFs stay in the private
+`research-documents` bucket in Supabase project `zfsksanbgtsqwghutkcy`.
+The public repository must never contain document PDFs, admin credentials,
+Resend keys, Vault values or actual reader links.
 
-The URL and publishable key are saved in the website configuration. The key has
-been verified against the project's public Auth settings. Both seeded catalog
-entries and the owner-check function are present, confirming the database setup
-has been applied. The `document-access` function is deployed, its missing/invalid
-sign-in checks return 401, and live checks confirm that the bucket is private and
-readers cannot approve themselves. The site URL is `https://rlk.com.np` and OTP
-expiry is 10 minutes. Custom Resend SMTP and both email-code templates are
-configured, the selected owner email is verified and registered, and the original
-master’s thesis is held in private storage. The website is enabled with
-`enabled: true`. Public catalog descriptions remain separate from private PDFs.
+## Using the library
 
-The official Supabase CLI has been authorized for this setup. Its administrative
-credential is stored outside the repository and must never be committed. The
-CLI is being used only for project `zfsksanbgtsqwghutkcy`.
+1. A visitor selects **Request access** and supplies a name, email and purpose.
+   Affiliation is optional. No reader account or email verification is required.
+2. A notification email is sent to the owner at `rlkarn300@gmail.com`.
+3. The owner signs into the dashboard using an email verification code, chooses
+   1 hour, 24 hours, 7 days or 30 days, and selects **Approve & email**.
+4. The reader receives a private link that opens the custom reading room until
+   the chosen expiry. No extra code is needed. **Extend & email** creates a new
+   access period; **Send new link** preserves the current expiry and replaces
+   the old link. **Revoke access** blocks subsequent content requests.
+5. The dashboard can upload private PDFs (50 MiB maximum) and add public catalog
+   entries. A PDF must exist before approval. Public descriptions should contain
+   scope and methods, keeping unpublished numerical results in the private PDF.
 
-## 1. Create the project
+Historical requests from the account-based flow are preserved. They can be
+approved from the new dashboard. Historical approvals need a new emailed link.
 
-1. Create an account at https://supabase.com/dashboard and create a project.
-2. Choose a region and a strong database password. Save that password privately.
-3. Open the project's Connect dialog or Settings → Data API for its Project URL.
-4. Open Settings → API Keys and copy the **publishable** key. The legacy `anon`
-   key also works. These two public client settings can be shared to configure
-   `document-library-config.js`.
+## Deployment
 
-**Never share a database password, personal access token, secret key, or
-service-role key in chat or put one in the GitHub repository.** Do not upload
-the thesis/report PDFs into this repository, including old branches or commits.
+Apply migrations once, in order:
 
-## 2. Create the database and private bucket
+- `202612140001_document_library.sql`: original catalog, owner and private storage.
+- `202612140002_document_file_limit.sql`: 50 MiB file limit.
+- `202612140003_guest_reading.sql`: guest requests, grants and encrypted mail queue;
+  imports existing requests without sending historical emails and retires old RPCs.
+- `202612140004_reading_mail_schedule.sql`: two-minute queue retry using pg_cron,
+  pg_net and a worker credential in Supabase Vault.
 
-In the Supabase SQL Editor, run the complete contents of:
+Do not rerun creation migrations on an existing project or delete its tables to
+resolve an “already exists” error. Use targeted migrations and retain private files.
 
-`supabase/migrations/202612140001_document_library.sql`
-
-Then run `supabase/migrations/202612140002_document_file_limit.sql` to apply the
-50 MiB private-file allowance used by this library.
-
-Your SQL Editor: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy/sql/new
-
-Prepared SQL: https://github.com/KarnStalin/rupeshlalkarn/blob/main/supabase/migrations/202612140001_document_library.sql
-
-Run it **once on a new project**. It creates the catalog, request permissions,
-private file records and a **private** `research-documents` Storage bucket.
-It does not create an owner automatically. Public catalog descriptions contain
-scope and methods, without unpublished numerical results.
-
-If a second run reports `relation "library_owners" already exists`, stop rerunning
-the migration. It normally means the first run already created the tables. Do
-not delete the existing tables; check the catalog and functions before proceeding.
-
-## 3. Configure email verification
-
-In Authentication:
-
-- Enable the Email provider and email confirmation. Keep anonymous sign-ins off.
-- Set the Site URL to `https://rlk.com.np`.
-- Configure **custom SMTP first**. On this project's free plan, Supabase
-  explicitly blocks changing verification-email templates while using its
-  default email provider. The built-in provider also restricts recipients and
-  is not a production email service. Follow [Resend setup](SMTP_SETUP.md).
-- After SMTP is connected, set both the **Magic Link** and **Confirm signup**
-  templates to include `{{ .Token }}`. The first sign-in can use the signup
-  template. For example: “Your Research Document Library verification code is
-  {{ .Token }}. If you did not request this, ignore this email.” The code expires
-  in 10 minutes; the site's code field accepts 6–10 digits.
-- Review email rate limits before opening requests to the public. Supabase
-  projects and your chosen mail provider have their own limits and pricing;
-  a free Supabase project alone does not guarantee public email delivery.
-
-Supabase documentation:
-https://supabase.com/docs/guides/auth/auth-email-templates
-https://supabase.com/docs/guides/auth/auth-smtp
-
-## 4. Deploy the document access function
-
-Deploy `supabase/functions/document-access/index.ts` as an Edge Function named
-**document-access**. In the dashboard:
-
-1. Open Edge Functions → Deploy a new function → Via Editor.
-2. Name it `document-access` and replace the template with the entire prepared
-   `supabase/functions/document-access/index.ts` file.
-3. Deploy it. In its settings, disable platform JWT verification for this
-   function. The function itself verifies the supplied bearer token with Auth;
-   this is required for the newer asymmetric signing keys as well.
-
-Your Edge Functions: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy/functions
-
-Prepared function: https://github.com/KarnStalin/rupeshlalkarn/blob/main/supabase/functions/document-access/index.ts
-
-Alternatively, use the CLI:
+Deploy both Edge Functions with platform JWT verification disabled. Each function
+performs its own authorization, supporting newer Auth signing keys:
 
 ```sh
-supabase login
-supabase functions deploy document-access --remote=zfsksanbgtsqwghutkcy --use-api --no-verify-jwt --yes
+supabase functions deploy library-workflow --remote=zfsksanbgtsqwghutkcy --no-verify-jwt --use-api --yes
+supabase functions deploy document-access --remote=zfsksanbgtsqwghutkcy --no-verify-jwt --use-api --yes
 ```
 
-The function deliberately performs its own token verification with Supabase
-Auth. It does not trust decoded JWT claims or a caller-supplied email/user ID.
-The project supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
-`SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically. Keep these values
-on the server. The default allowed website origin is `https://rlk.com.np`.
+Save server settings through **Edge Functions → Secrets**, never in the client:
 
-## 5. Connect the website
+| Name | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Resend sending key restricted to the verified domain |
+| `LIBRARY_OWNER_EMAIL` | Owner request-notification address |
+| `LIBRARY_LINK_KEY` | Random 32-byte AES key, encoded as 64 lowercase hex characters |
+| `LIBRARY_RATE_SALT` | Random server-only value for hashing request IPs |
+| `LIBRARY_MAIL_WORKER_TOKEN` | Random credential for the scheduled delivery worker |
 
-Set only the following public settings in `document-library-config.js`:
+Store the same worker token in Vault with the name
+`rlk_library_mail_worker_token` before enabling the scheduled job. The cron SQL
+contains only the Vault secret name. Never commit its value. Preserve the link
+encryption key while queued messages exist, or reissue affected approvals.
 
-```js
-window.RLK_DOCUMENT_LIBRARY = Object.freeze({
-  enabled: true,
-  supabaseUrl: 'https://zfsksanbgtsqwghutkcy.supabase.co',
-  publishableKey: 'YOUR_PUBLISHABLE_KEY'
-});
-```
+Supabase supplies its own project URL and service-role key to Edge Functions.
+Only the URL and **publishable** key belong in `document-library-config.js`.
 
-After the database migration, access function and email verification/delivery
-settings are ready, set `enabled: true` and publish that change. Then open
-`https://rlk.com.np/document-admin.html` and verify the email you want to use as
-owner. Before granting owner rights, the page
-will correctly say that this account does not have owner access.
+Owner email-code sign-in uses Supabase Auth with the separate Resend SMTP key;
+see [SMTP setup](SMTP_SETUP.md). Only a verified owner user registered in
+`library_owners` receives owner rights. Requesters never receive those rights.
 
-## 6. Grant your verified account owner rights
+## Email delivery
 
-In the SQL Editor, replace `YOUR_OWNER_EMAIL` below with the email you just
-verified, and run:
+Request submissions and approvals queue an encrypted message transactionally.
+Delivery is attempted immediately, then retried by the scheduled worker up to
+five times with backoff. Each message has a stable Resend idempotency key.
+Successful delivery clears the encrypted payload; the owner dashboard records
+when the provider accepted an approval email. **Retry email** resets failed
+approval jobs. Provider acceptance is not proof of inbox delivery; use Resend’s
+email logs to investigate delivery or a recipient’s spam folder.
 
-```sql
-insert into public.library_owners(user_id)
-select id from auth.users
-where lower(email) = lower('YOUR_OWNER_EMAIL')
-  and email_confirmed_at is not null
-on conflict do nothing;
-```
+Duplicate pending or active requests do not send another owner email. Anonymous
+requests are limited per hashed IP and globally; only owners can read request
+records. The submitted email is unverified: confirm it independently if a
+particular recipient’s identity matters.
 
-Check that exactly your intended account is an owner:
+## Reading boundaries
 
-```sql
-select u.email from public.library_owners o
-join auth.users u on u.id = o.user_id;
-```
+- Requests, administration and reading stay in English on `rlk.com.np`, without
+  passing private forms or links through Google Translate.
+- Reading links contain a random 256-bit capability in the URL fragment. The
+  reader removes the fragment from the address bar and keeps the capability in
+  tab session storage. The database stores only its SHA-256 hash; an unsent
+  email’s link is encrypted at rest in the queue.
+- Every manifest and PDF range request checks approval, expiry and revocation.
+  Browser responses use `no-store`. The open reader checks again every 30
+  seconds and clears its canvas and accessible text on expiry or revocation.
+- PDF.js and its workers, fonts and decoders are self-hosted. Documents are
+  rendered in canvas pages with page controls and zoom. There is no native PDF
+  toolbar, print button or download button. Printed website output hides pages.
+- This is access control, **not DRM**. Valid links can be forwarded; an authorized
+  reader can use browser tools, screenshots or other means to retain a copy.
+  Removing buttons cannot prevent all downloading or copying. Already received
+  bytes or saved copies cannot be recalled.
+- The legacy `document-access` raw-file endpoint is now owner-only. No private
+  storage path or signed storage URL is exposed by the reader manifest.
 
-Return to the owner page and choose Refresh access. Do not grant owner rights
-to readers. Hiding the owner-page URL is not an access-control mechanism;
-database policies protect it even if its address is known.
+## Checks
 
-## 7. Upload and approve
-
-1. Upload each PDF through **Upload privately** in the owner dashboard. PDF
-   files are limited to 50 MB. A file must exist before access can be approved.
-2. Visitors verify their email, choose a document, and submit name, affiliation
-   and purpose. Only that reader and the owner can read the request.
-3. Review requests in the owner dashboard. Choose 1 hour, 24 hours, 7 days or
-   30 days, then Approve access. Decline or Revoke access are also available.
-4. Readers return to the library with the same verified email to check access.
-   There is **no automatic approval-notification email** in this version.
-   The dashboard's Notify reader by email link opens your mail application
-   with the public library link; send it only when you choose.
-5. Add other reports through **Add a report**. Only the title, year, category
-   and scope/methods description are public. Upload the PDF separately.
-
-## Access boundaries
-
-- Library and owner sign-in stay on the original `rlk.com.np` domain. These
-  routes are not sent through Google Translate, even when the public portfolio
-  is being read in Nepali or Spanish.
-
-- Readers cannot approve requests, change expiry, list other readers, obtain
-  private file records, upload files, or read the private Storage bucket.
-- The server checks the authenticated reader, approval and expiry for every
-  opening. Signed file links last at most **60 seconds**, capped by the
-  remaining access period. A previously issued link may work for that small
-  interval after revocation. Do not describe revocation as erasing a file
-  already open, cached or saved.
-- The browser retains the access token only in tab session storage, does not
-  persist refresh tokens, and asks the reader to sign in again after expiry.
-- Approved readers can save or photograph a document. This is access control,
-  not DRM. Never share a document whose distribution is not authorized.
-- PDFs uploaded to GitHub in the past are not made private by this system.
-
-## Final activation checks
-
-Use two separate verified reader accounts and the owner account. Confirm that
-a reader sees only their own requests, cannot call owner RPCs, and cannot use
-a direct Storage URL. Approve a short access period, open the document, revoke
-it and check that further openings fail. Confirm that existing signed links
-expire within 60 seconds and that the bucket remains marked Private.
-
-The project-specific setup above has now been completed. For a new deployment,
-keep the client disabled until its backend and owner verification are ready.
-The public portfolio stays on GitHub Pages; PDFs remain in private Supabase Storage.
+Run Node tests in `tests/*.test.cjs`, the isolated PostgreSQL security test, and
+browser tests `document-library-ui.py` and `document-reader-ui.py`. Use a disposable
+Postgres container for SQL tests, never a production database. Browser tests use
+mock API responses and generated test PDFs. Live checks should use temporary,
+revocable grants and only authorized test recipient addresses.

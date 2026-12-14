@@ -34,21 +34,10 @@ Deno.serve(async request => {
     if (typeof body.documentId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(body.documentId)) return reply(400, 'Invalid document.');
     const doc = encodeURIComponent(body.documentId);
     const owners = await serverRead(`/rest/v1/library_owners?user_id=eq.${encodeURIComponent(user.id)}&select=user_id`);
-    let accessUntil = Infinity;
-    if (!owners.length) {
-      const rows = await serverRead(`/rest/v1/document_requests?document_id=eq.${doc}&user_id=eq.${encodeURIComponent(user.id)}&status=eq.approved&select=expires_at`);
-      if (!rows.length) return reply(403, 'Access has not been approved or has been revoked.');
-      accessUntil = Date.parse(rows[0].expires_at);
-      if (!Number.isFinite(accessUntil) || accessUntil <= Date.now()) return reply(403, 'Your access has expired.');
-      const catalog = await serverRead(`/rest/v1/document_catalog?id=eq.${doc}&published=eq.true&select=id`);
-      if (!catalog.length) return reply(403, 'This document is unavailable.');
-    }
+    if (!owners.length) return reply(403, 'Use the private reading link in your approval email.');
     const files = await serverRead(`/rest/v1/document_files?document_id=eq.${doc}&select=storage_path`);
     if (!files.length) return reply(404, 'The document has not been uploaded yet.');
-    // Recalculate after lookups so a grant cannot expire while those run and
-    // still produce a fresh link. Reserve a second for the signing request.
-    const ttl = Math.min(60, Math.floor((accessUntil - Date.now()) / 1000) - 1);
-    if (ttl < 1) return reply(403, 'Your access has expired.');
+    const ttl = 60;
     const path = files[0].storage_path.split('/').map(encodeURIComponent).join('/');
     const signed = await fetch(`${project}/storage/v1/object/sign/research-documents/${path}`, {
       method: 'POST', headers: { apikey: secret, Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },

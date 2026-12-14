@@ -36,20 +36,14 @@ test('pending, revoked, expired and unpublished access is denied',async()=>{
   const a=setup(opts); assert.equal((await a.request()).status,403); assert.ok(!a.calls.some(c=>c.url.includes('/storage/v1/')));
  }
 });
-test('links use the verified identity and expire within the remaining grant',async()=>{
- const a=setup({remaining:4500}); const r=await a.request({documentId:'masters-thesis',userId:'forged-owner',email:'owner@example.test'});assert.equal(r.status,200);const data=await r.json();assert.ok(data.expiresIn>=1&&data.expiresIn<=4);assert.ok(data.url.startsWith('https://example.supabase.co/storage/v1/object/sign/'));
+test('the legacy raw-PDF endpoint is owner-only and uses verified identity',async()=>{
+ const a=setup({owner:true}); const r=await a.request({documentId:'masters-thesis',userId:'forged-owner'});assert.equal(r.status,200);
+ const data=await r.json();assert.equal(data.expiresIn,60);assert.ok(data.url.startsWith('https://example.supabase.co/storage/v1/object/sign/'));
  assert.ok(a.calls.some(c=>c.url.includes('user_id=eq.reader-id')));assert.ok(!a.calls.some(c=>c.url.includes('forged-owner')));
- const signing=a.calls.find(c=>c.url.includes('/storage/v1/object/sign/'));assert.equal(JSON.parse(signing.init.body).expiresIn,data.expiresIn);assert.equal(r.headers.get('Cache-Control'),'no-store');
-});
-test('ordinary approved access is capped at 60 seconds; owners still authenticate',async()=>{
- assert.equal((await (await setup().request()).json()).expiresIn,60);
- const a=setup({owner:true,approved:false});assert.equal((await a.request()).status,200);assert.ok(a.calls.some(c=>c.url.endsWith('/auth/v1/user')));assert.ok(!a.calls.some(c=>c.url.includes('/document_requests?')));
+ assert.equal((await setup().request()).status,403);
 });
 test('invalid identifiers, foreign origins and missing PDFs fail closed',async()=>{
  assert.equal((await setup().request({documentId:'../other-bucket/file'})).status,400);
  assert.equal((await setup().request({}, {headers:{Origin:'https://foreign.example',Authorization:'Bearer x'}})).status,403);
- assert.equal((await setup({noFile:true}).request()).status,404);
-});
-test('a grant expiring during database lookups cannot issue a new link',async()=>{
- const a=setup({remaining:1500,advanceOnFile:2000});assert.equal((await a.request()).status,403);assert.ok(!a.calls.some(c=>c.url.includes('/storage/v1/')));
+ assert.equal((await setup({noFile:true,owner:true}).request()).status,404);
 });

@@ -46,7 +46,7 @@ test('unsupported languages are rejected and return links always use the website
 });
 
 test('document library and owner sign-in stay on the original domain', () => {
-  for (const file of ['documents.html', 'document-admin.html', 'doc%75ments.html']) {
+  for (const file of ['documents.html', 'document-admin.html', 'document-reader.html', 'doc%75ments.html']) {
     for (const code of ['en','ne','es']) {
       const url = new URL(language.translationURL(`https://rlk-com-np.translate.goog/${file}?_x_tr_tl=ne#masters-thesis`, code));
       assert.equal(url.hostname, 'rlk.com.np');
