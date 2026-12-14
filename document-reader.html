@@ -12,12 +12,12 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="research-template.css?v=20261123-full-search">
 <link rel="stylesheet" href="navigation.css?v=20261214-document-library">
-<link rel="stylesheet" href="document-library.css?v=20261214-reading">
+<link rel="stylesheet" href="document-library.css?v=20261214-scroll">
 <script src="search-engine.js?v=20261123-full-search" defer></script>
 <script src="navigation.js?v=20261214-reading" defer></script>
 <script src="language-switch.js?v=20261214-reading" defer></script>
 <script src="document-library-config.js?v=20261214-live-library" defer></script>
-<script src="document-reader.js?v=20261214-reading" type="module"></script>
+<script src="document-reader.js?v=20261214-scroll" type="module"></script>
 </head>
 <body class="research-template library-page reading-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -31,13 +31,13 @@
 <a href="documents.html" class="reading-back">← Document Library</a>
 <header class="reading-heading"><p class="eyebrow">Private reading room</p><h1 id="reading-title">Your document</h1><p id="reading-expiry" class="library-small"></p></header>
 <p id="reading-message" class="library-notice" role="status" aria-live="polite">Opening your private reading link…</p>
-<div id="reading-tools" class="reading-tools" hidden aria-label="Page controls">
-<button id="reading-prev" class="library-secondary" type="button">← Previous</button>
+<section id="reading-viewer" class="reading-viewer" hidden aria-label="Document reader">
+<div id="reading-tools" class="reading-tools" aria-label="Reading controls">
 <span id="reading-page-count" role="status" aria-live="polite"></span>
-<button id="reading-next" class="library-secondary" type="button">Next →</button>
-<label for="reading-zoom" class="reading-zoom-label">Zoom</label><select id="reading-zoom"><option value="1">Fit page</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+<label for="reading-zoom" class="reading-zoom-label">Zoom</label><select id="reading-zoom"><option value="width">Fit width</option><option value="page">Fit page</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+<button id="reading-fullscreen" class="library-secondary" type="button" aria-pressed="false">Full screen</button>
 </div>
-<div id="reading-stage" class="reading-stage" hidden><div class="reading-sheet"><canvas id="reading-canvas" role="img" aria-label="Document page"></canvas><div id="reading-watermark" class="reading-watermark" aria-hidden="true"></div></div></div>
-<p id="reading-accessible" class="reading-accessible" hidden></p>
+<div id="reading-stage" class="reading-stage" tabindex="0" aria-label="Document pages — scroll up and down"></div>
+</section>
 <noscript><p>Enable JavaScript to use the private reading room.</p></noscript>
 </main></body></html>

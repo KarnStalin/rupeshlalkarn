@@ -98,7 +98,8 @@ particular recipient’s identity matters.
   Browser responses use `no-store`. The open reader checks again every 30
   seconds and clears its canvas and accessible text on expiry or revocation.
 - PDF.js and its workers, fonts and decoders are self-hosted. Documents are
-  rendered in canvas pages with page controls and zoom. There is no native PDF
+  rendered as continuously scrolling canvas pages with zoom and a full-screen
+  option. Only nearby pages keep rendered canvases in memory. There is no native PDF
   toolbar, print button or download button. Printed website output hides pages.
 - This is access control, **not DRM**. Valid links can be forwarded; an authorized
   reader can use browser tools, screenshots or other means to retain a copy.
