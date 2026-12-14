@@ -1,0 +1,133 @@
+/* Shared interface foundation. Page-specific diagrams and the RLK identity keep their own colors. */
+:root {
+  --ui-paper: #fff;
+  --ui-ink: #17365e;
+  --ui-text: #344d69;
+  --ui-muted: #586c83;
+  --ui-blue: #1557d2;
+  --ui-teal: #087b79;
+  --ui-line: #d7e2ef;
+  --ui-wash: #f1f6fd;
+  --ui-radius: 8px;
+  --ui-content: min(1160px, calc(100% - 64px));
+  --ui-serif: Georgia, "Times New Roman", serif;
+  --ui-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+/* These page-level tokens override the older per-page theme switches. Local figure tokens still work. */
+body[data-site-ui] {
+  --paper: var(--ui-paper) !important;
+  --ink: var(--ui-text) !important;
+  --muted: var(--ui-muted) !important;
+  --line: var(--ui-line) !important;
+  --accent: var(--ui-blue) !important;
+  --nav-accent: var(--ui-blue) !important;
+  --heading: var(--ui-ink) !important;
+  --work-heading: var(--ui-ink) !important;
+  --work-accent: var(--ui-blue) !important;
+  --work-secondary: var(--ui-teal) !important;
+  --work-wash: var(--ui-wash) !important;
+  --work-rule: var(--ui-line) !important;
+  --work-glow: transparent !important;
+  --serif: var(--ui-serif);
+  --sans: var(--ui-sans);
+  margin: 0;
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  font: 16px/1.8 var(--ui-sans);
+  color-scheme: light;
+}
+body[data-site-ui] *, body[data-site-ui] *::before, body[data-site-ui] *::after { box-sizing: border-box; }
+body[data-site-ui] :is(.container, .wrap) { width: var(--ui-content); margin-inline: auto; }
+body[data-site-ui][data-work-page="index"] { --home-content-width: var(--ui-content); }
+body[data-site-ui] .rlk-header { background: #fff; color: var(--ui-ink); border-bottom: 1px solid var(--ui-line); }
+body[data-site-ui] .rlk-header :is(.rlk-header-inner, .rlk-language-switch) { width: var(--ui-content); }
+body[data-site-ui] .rlk-header .rlk-header-inner { min-height: 98px; }
+body[data-site-ui] .rlk-header .rlk-language-bar { background: #edf4ff; border-bottom: 1px solid var(--ui-line); }
+body[data-site-ui] .rlk-header .rlk-language-switch { min-height: 44px; }
+body[data-site-ui] .rlk-header .rlk-brand { color: var(--ui-ink); font-size: 30px; }
+body[data-site-ui] .rlk-header .rlk-brand-ne { color: var(--ui-muted); }
+body[data-site-ui] .rlk-header .rlk-nav a { color: var(--ui-muted); font-size: 14px; }
+body[data-site-ui] .rlk-header .rlk-nav a:hover { color: var(--ui-blue); }
+body[data-site-ui] .rlk-header .rlk-nav a[aria-current="page"] { color: var(--ui-blue); border-bottom-color: var(--ui-blue); }
+body[data-site-ui] .rlk-header .rlk-menu-button { border-color: var(--ui-line); border-radius: 6px; color: var(--ui-ink); }
+body[data-site-ui] .rlk-header :is(.rlk-search-button, .rlk-language-label) { color: var(--ui-muted); }
+body[data-site-ui] .rlk-header .rlk-language-switch :is(a, .rlk-language-current) { color: var(--ui-muted); font: 400 12px/1.5 var(--ui-sans); }
+body[data-site-ui] .rlk-header .rlk-language-current { display: inline-flex; align-items: center; min-height: 44px; color: var(--ui-ink); text-decoration: underline; text-underline-offset: 4px; }
+body[data-site-ui] .rlk-header .rlk-language-switch a[aria-current="true"] { color: var(--ui-ink); }
+body[data-site-ui] :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--ui-blue); outline-offset: 3px; }
+body[data-site-ui] :is(.rlk-search, .library-dialog, .graduation-viewer) { background: #fff; color: var(--ui-ink); border-color: var(--ui-line); border-radius: 12px; }
+body[data-site-ui] .rlk-search :is(input, button) { border-radius: 6px; }
+body[data-site-ui] main { color: var(--ui-text); }
+body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main h1 {
+  max-width: 100%; margin: 0 0 22px; color: var(--ui-ink);
+  font: 400 clamp(36px, 4vw, 56px)/1.15 var(--ui-serif); letter-spacing: -.035em; text-wrap: balance; animation: none;
+}
+body[data-site-ui] main :is(h2, h3, h4) { color: var(--ui-ink); font-family: var(--ui-serif); }
+body[data-site-ui] main :is(.eyebrow, .section-label, .section-kicker) { color: var(--ui-teal); }
+body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main > :is(.page-intro, .hero, .project-hero) {
+  padding: 40px 0; margin: 0; border-bottom: 1px solid var(--ui-line);
+}
+body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main > :is(.page-intro, .hero, .project-hero) .lead {
+  max-width: 850px; margin: 0; color: var(--ui-muted); font: 400 18px/1.8 var(--ui-sans);
+}
+body[data-site-ui] nav.rlk-page-navigation { margin: 0 0 24px; padding: 0; }
+body[data-site-ui] main > nav.rlk-page-navigation { margin: 24px 0 0; }
+body[data-site-ui] nav.rlk-page-navigation a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--ui-line); border-radius: 6px; background: #fff; color: var(--ui-blue);
+  font: 500 14px/1.5 var(--ui-sans); text-decoration: none;
+}
+body[data-site-ui] nav.rlk-page-navigation a:hover { background: var(--ui-wash); border-color: var(--ui-blue); }
+body[data-site-ui] :is(.tabs, .research-tabs, .topic-nav, .jump-links) { gap: 8px 24px; border-color: var(--ui-line); }
+body[data-site-ui] :is(.tabs, .research-tabs, .topic-nav, .jump-links) :is(.tab, a) {
+  min-height: 48px; padding-block: 12px; color: var(--ui-muted); font: 500 14px/1.5 var(--ui-sans);
+}
+body[data-site-ui] .tab[aria-selected="true"], body[data-site-ui] :is(.research-tabs, .topic-nav) a[aria-current="page"] { color: var(--ui-blue); border-bottom-color: var(--ui-blue); }
+body[data-site-ui] :is(.library-button, .library-secondary, .graduation-date-link, .thesis-snaps-link, .identity-links a, .hero-links .hero-primary) {
+  min-height: 44px; padding: 10px 16px; border: 1px solid var(--ui-line); border-radius: 6px;
+  background: #fff; color: var(--ui-blue); font: 600 14px/1.5 var(--ui-sans); text-decoration: none; box-shadow: none;
+}
+body[data-site-ui] :is(.library-button, .identity-links .identity-primary, .hero-links .hero-primary) { background: var(--ui-blue); border-color: var(--ui-blue); color: #fff; }
+body[data-site-ui] :is(.library-button, .identity-links .identity-primary, .hero-links .hero-primary):hover { background: #1046ad; border-color: #1046ad; color: #fff; }
+body[data-site-ui] :is(.library-secondary, .graduation-date-link, .thesis-snaps-link, .identity-links a:not(.identity-primary)):hover { background: var(--ui-wash); border-color: var(--ui-blue); }
+body[data-site-ui] :is(.library-document, .library-panel, .owner-request) { background: #fff; border-color: var(--ui-line); border-radius: var(--ui-radius); }
+body[data-site-ui] .library-access-note { background: var(--ui-wash); border-color: var(--ui-line); }
+body[data-site-ui] .library-access-note strong { color: var(--ui-ink); }
+body[data-site-ui] .reading-heading h1 { max-width: 100%; margin: 8px 0; color: var(--ui-ink); font: 400 clamp(25px, 3vw, 36px)/1.35 var(--ui-serif); }
+body[data-site-ui] .reading-main { max-width: 1400px; }
+body[data-site-ui] .reading-tools :is(.library-secondary, select) { min-height: 44px; }
+body[data-site-ui] .reading-search-actions .library-secondary { padding: 6px 10px; }
+body[data-site-ui] > footer.ui-footer {
+  margin: 56px 0 0; padding: 36px 0; border: 0; border-top: 1px solid var(--ui-line);
+  background: var(--ui-wash); color: var(--ui-muted); font: 14px/1.8 var(--ui-sans);
+}
+body[data-site-ui] .ui-footer .ui-footer-inner { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px 48px; padding: 0; }
+body[data-site-ui] .ui-footer p { margin: 0 0 6px; color: var(--ui-muted); font-size: 14px; }
+body[data-site-ui] .ui-footer .ui-footer-name { margin: 0 0 8px; color: var(--ui-ink); font: 400 24px/1.3 var(--ui-serif); }
+body[data-site-ui] .ui-footer a { color: var(--ui-blue); font-size: 14px; text-underline-offset: 4px; }
+body[data-site-ui] .academic-grid > * { min-width: 0; }
+body[data-site-ui] .degree-snaps-actions { flex-wrap: wrap; gap: 8px; }
+body[data-site-ui] .ui-footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; padding: 0; }
+body[data-site-ui] .ui-footer small { grid-column: 1/-1; color: var(--ui-muted); font-size: 12px; }
+@media (max-width: 1100px) {
+  body[data-site-ui] .rlk-header .rlk-header-inner { min-height: 92px; }
+}
+@media (max-width: 760px) {
+  :root { --ui-content: calc(100% - 40px); }
+  body[data-site-ui] .rlk-header .rlk-brand { font-size: 26px; }
+  body[data-site-ui] .rlk-header .rlk-brand-ne { font-size: 16px; }
+  body[data-site-ui] .rlk-header .rlk-header-inner { min-height: 92px; padding-block: 16px; }
+  body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main > :is(.page-intro, .hero, .project-hero) { padding-block: 28px; }
+  body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main h1 { margin-bottom: 18px; }
+  body[data-site-ui]:not([data-work-page="index"]):not(.reading-page) main > :is(.page-intro, .hero, .project-hero) .lead { font-size: 17px; }
+  body[data-site-ui] .ui-footer .ui-footer-inner { grid-template-columns: 1fr; gap: 20px; }
+  body[data-site-ui] .ui-footer-links { justify-content: flex-start; }
+}
+@media print {
+  body[data-site-ui] { background: #fff; }
+  body[data-site-ui] > footer.ui-footer { background: #fff; }
+}
+
+@media (max-width: 420px) {
+  body[data-site-ui] .degree-snaps-actions a { padding-inline: 8px; }
+}

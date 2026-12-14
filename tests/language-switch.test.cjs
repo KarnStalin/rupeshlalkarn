@@ -66,3 +66,17 @@ test('a translated private-library page returns to the canonical sign-in page', 
   language.mount(doc, 'https://rlk-com-np.translate.goog/document-admin.html?_x_tr_tl=es');
   assert.equal(redirected, 'https://rlk.com.np/document-admin.html');
 });
+
+test('canonical library pages use an English-only utility row without copying private link fragments', () => {
+  const makeNode = tag => ({tag,children:[],attributes:{},setAttribute(k,v){this.attributes[k]=v;},append(...nodes){this.children.push(...nodes);},prepend(node){this.children.unshift(node);},querySelector(){return null;}});
+  for(const file of ['documents.html','document-admin.html','document-reader.html']) {
+    const header=makeNode('header');
+    const doc={querySelector:()=>header,createElement:makeNode};
+    language.mount(doc,`https://rlk.com.np/${file}#t=private-test-fragment`);
+    assert.equal(header.children.length,1);
+    const nav=header.children[0].children[0];
+    assert.equal(nav.children[1].textContent,'English');
+    assert.ok(!JSON.stringify(header).includes('translate.goog'));
+    assert.ok(!JSON.stringify(header).includes('private-test-fragment'));
+  }
+});

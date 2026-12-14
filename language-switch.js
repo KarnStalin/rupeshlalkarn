@@ -53,7 +53,13 @@
     const header = doc.querySelector("[data-rlk-header]");
     if (!header || header.querySelector(".rlk-language-switch")) return;
     if (isLibraryPage(href)) {
-      if (new URL(href).hostname === translatedHost) doc.defaultView.location.replace(sourceURL(href).href);
+      if (new URL(href).hostname === translatedHost) { doc.defaultView.location.replace(sourceURL(href).href); return; }
+      // Private forms remain canonical English; use the shared utility-row layout.
+      const bar = doc.createElement("div"); bar.className = "rlk-language-bar notranslate"; bar.setAttribute("translate", "no");
+      const nav = doc.createElement("nav"); nav.className = "rlk-language-switch"; nav.setAttribute("aria-label", "Website language");
+      const label = doc.createElement("span"); label.className = "rlk-language-label"; label.textContent = "Language";
+      const current = doc.createElement("span"); current.className = "rlk-language-current"; current.lang = "en"; current.textContent = "English";
+      nav.append(label, current); bar.append(nav); header.prepend(bar);
       return;
     }
     const selected = currentLanguage(href);
