@@ -171,6 +171,10 @@ database policies protect it even if its address is known.
 
 ## Access boundaries
 
+- Library and owner sign-in stay on the original `rlk.com.np` domain. These
+  routes are not sent through Google Translate, even when the public portfolio
+  is being read in Nepali or Spanish.
+
 - Readers cannot approve requests, change expiry, list other readers, obtain
   private file records, upload files, or read the private Storage bucket.
 - The server checks the authenticated reader, approval and expiry for every

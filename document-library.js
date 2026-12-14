@@ -5,6 +5,7 @@
   const $ = selector => document.querySelector(selector);
   const page = document.body.dataset.libraryPage;
   if (!page) return;
+  if (location.hostname === 'rlk-com-np.translate.goog') return;
   const config = window.RLK_DOCUMENT_LIBRARY || {};
   const sessionKey = 'rlk-document-session-v1';
   let session = null;

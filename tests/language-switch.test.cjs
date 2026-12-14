@@ -44,3 +44,25 @@ test('unsupported languages are rejected and return links always use the website
   assert.equal(language.sourceURL('https://unrelated.example/research.html').origin, 'https://rlk.com.np');
   assert.equal(language.sourceURL('https://rlk.com.np//unrelated.example/research.html').origin, 'https://rlk.com.np');
 });
+
+test('document library and owner sign-in stay on the original domain', () => {
+  for (const file of ['documents.html', 'document-admin.html', 'doc%75ments.html']) {
+    for (const code of ['en','ne','es']) {
+      const url = new URL(language.translationURL(`https://rlk-com-np.translate.goog/${file}?_x_tr_tl=ne#masters-thesis`, code));
+      assert.equal(url.hostname, 'rlk.com.np');
+      assert.equal(url.hash, '#masters-thesis');
+      assert.equal(url.searchParams.has('_x_tr_tl'), false);
+    }
+  }
+});
+
+test('a translated private-library page returns to the canonical sign-in page', () => {
+  let redirected;
+  const doc = {
+    querySelector: () => ({querySelector: () => null}),
+    defaultView: {location: {replace: url => {redirected = url;}}},
+    createElement: () => {throw new Error('No third-party translation controls on private access pages');}
+  };
+  language.mount(doc, 'https://rlk-com-np.translate.goog/document-admin.html?_x_tr_tl=es');
+  assert.equal(redirected, 'https://rlk.com.np/document-admin.html');
+});

@@ -33,7 +33,7 @@
   function translationURL(href, code) {
     if (!languages.some((language) => language.code === code)) throw new RangeError("Unsupported language");
     const url = sourceURL(href);
-    if (code === "en") return url.href;
+    if (code === "en" || isLibraryPage(href)) return url.href;
     url.hostname = translatedHost;
     // Request the protected English source rather than an older translated copy.
     url.searchParams.set("_rlk_translation", "technical-english");
@@ -43,9 +43,19 @@
     return url.href;
   }
 
+  // Authentication and private requests stay on the original website.
+  function isLibraryPage(href) {
+    try { return /\/(?:documents|document-admin)\.html$/i.test(decodeURIComponent(new URL(href).pathname)); }
+    catch (_) { return false; }
+  }
+
   function mount(doc, href) {
     const header = doc.querySelector("[data-rlk-header]");
     if (!header || header.querySelector(".rlk-language-switch")) return;
+    if (isLibraryPage(href)) {
+      if (new URL(href).hostname === translatedHost) doc.defaultView.location.replace(sourceURL(href).href);
+      return;
+    }
     const selected = currentLanguage(href);
     const bar = doc.createElement("div");
     bar.className = "rlk-language-bar notranslate";
@@ -87,6 +97,7 @@
         let target;
         try { target = new URL(raw, sourceURL(doc.defaultView.location.href)); } catch (_) { return; }
         if (!["rlk.com.np", "www.rlk.com.np", translatedHost].includes(target.hostname)) return;
+        if (isLibraryPage(target.href)) { link.href = sourceURL(target.href).href; return; }
         if (!/^https?:$/.test(target.protocol) || !/(?:\/|\.html)$/i.test(target.pathname)) return;
         link.href = translationURL(target.href, selected);
       };

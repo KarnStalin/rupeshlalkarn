@@ -5,6 +5,7 @@
     ["Research", "research.html"],
     ["Experience", "experience.html"],
     ["Publications", "publications.html"],
+    ["Document Library", "documents.html"],
     ["Projects", "projects.html"],
     ["Skills", "skills.html"],
     ["Contact", "contact.html"]
@@ -15,7 +16,8 @@
     "conferences.html": "publications.html",
     "tricar.html": "projects.html",
     "gokart.html": "projects.html",
-    "undergraduate-project.html": "projects.html"
+    "undergraduate-project.html": "projects.html",
+    "document-admin.html": "documents.html"
   };
   const header = document.querySelector("[data-rlk-header]");
   if (!header) return;
@@ -50,7 +52,7 @@
   document.addEventListener("click", (event) => {
     if (!header.contains(event.target) && button.getAttribute("aria-expanded") === "true") setOpen(false);
   });
-  matchMedia("(max-width: 980px)").addEventListener("change", () => setOpen(false));
+  matchMedia("(max-width: 1100px)").addEventListener("change", () => setOpen(false));
 
   // Shared site search. The index is fetched only when search is opened.
   const searchIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4.5 4.5"></path></svg>';
