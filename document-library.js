@@ -24,7 +24,7 @@
       return payload.role === 'anon';
     } catch { return false; }
   }
-  if (!validConfig()) return; // Honest email links work without an active backend.
+  if (config.enabled === false || !validConfig()) return; // Email links work until backend activation.
   const project = config.supabaseUrl.replace(/\/$/, '');
   const key = config.publishableKey;
   try {

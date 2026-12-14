@@ -10,9 +10,10 @@ Request access links open an email request; the owner dashboard accepts no uploa
 - Project URL: `https://zfsksanbgtsqwghutkcy.supabase.co`
 - Project reference: `zfsksanbgtsqwghutkcy`
 
-The URL has been prepared in the website configuration. The publishable key,
-database migration, Edge Function, email delivery and owner registration still
-need to be completed before protected access is active.
+The URL and publishable key are saved in the website configuration. The key has
+been verified against the project's public Auth settings. Activation is held at
+`enabled: false`: the database migration, Edge Function, email delivery and owner
+registration still need to be completed before protected access is active.
 
 ## 1. Create the project
 
@@ -32,6 +33,10 @@ the thesis/report PDFs into this repository, including old branches or commits.
 In the Supabase SQL Editor, run the complete contents of:
 
 `supabase/migrations/202612140001_document_library.sql`
+
+Your SQL Editor: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy/sql/new
+
+Prepared SQL: https://github.com/KarnStalin/rupeshlalkarn/blob/main/supabase/migrations/202612140001_document_library.sql
 
 Run it **once on a new project**. It creates the catalog, request permissions,
 private file records and a **private** `research-documents` Storage bucket.
@@ -83,13 +88,16 @@ Set only the following public settings in `document-library-config.js`:
 
 ```js
 window.RLK_DOCUMENT_LIBRARY = Object.freeze({
+  enabled: false,
   supabaseUrl: 'https://zfsksanbgtsqwghutkcy.supabase.co',
   publishableKey: 'YOUR_PUBLISHABLE_KEY'
 });
 ```
 
-Publish that change, then open `https://rlk.com.np/document-admin.html` and verify
-the email you want to use as owner. Before granting owner rights, the page
+After the database migration, access function and email verification/delivery
+settings are ready, set `enabled: true` and publish that change. Then open
+`https://rlk.com.np/document-admin.html` and verify the email you want to use as
+owner. Before granting owner rights, the page
 will correctly say that this account does not have owner access.
 
 ## 6. Grant your verified account owner rights
