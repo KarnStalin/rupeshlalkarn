@@ -1,0 +1,148 @@
+# Activate the Research Document Library
+
+The website interface is ready. Protected document access requires your own
+Supabase project and the setup below. Until connected, the public catalog's
+Request access links open an email request; the owner dashboard accepts no uploads.
+
+## 1. Create the project
+
+1. Create an account at https://supabase.com/dashboard and create a project.
+2. Choose a region and a strong database password. Save that password privately.
+3. Open the project's Connect dialog or Settings → Data API for its Project URL.
+4. Open Settings → API Keys and copy the **publishable** key. The legacy `anon`
+   key also works. These two public client settings can be shared to configure
+   `document-library-config.js`.
+
+**Never share a database password, personal access token, secret key, or
+service-role key in chat or put one in the GitHub repository.** Do not upload
+the thesis/report PDFs into this repository, including old branches or commits.
+
+## 2. Create the database and private bucket
+
+In the Supabase SQL Editor, run the complete contents of:
+
+`supabase/migrations/202612140001_document_library.sql`
+
+Run it **once on a new project**. It creates the catalog, request permissions,
+private file records and a **private** `research-documents` Storage bucket.
+It does not create an owner automatically. Public catalog descriptions contain
+scope and methods, without unpublished numerical results.
+
+## 3. Configure email verification
+
+In Authentication:
+
+- Enable the Email provider and email confirmation. Keep anonymous sign-ins off.
+- Set the Site URL to `https://rlk.com.np`.
+- Set the **Magic Link** email template to include the code `{{ .Token }}`.
+  For example: “Your Research Document Library verification code is {{ .Token }}.
+  If you did not request this, ignore this email.” Set a short OTP expiry,
+  such as 10 minutes. The site's code field accepts 6–10 digits.
+- For ordinary visitors, configure **custom SMTP** with a sender/domain you own.
+  Supabase's built-in test email service restricts recipients and is not a
+  production email service. Verify the sender with your mail provider and enter
+  its SMTP credentials in Supabase, never in the website.
+- Review email rate limits before opening requests to the public. Supabase
+  projects and your chosen mail provider have their own limits and pricing;
+  a free Supabase project alone does not guarantee public email delivery.
+
+Supabase documentation:
+https://supabase.com/docs/guides/auth/auth-email-templates
+https://supabase.com/docs/guides/auth/auth-smtp
+
+## 4. Deploy the document access function
+
+Deploy `supabase/functions/document-access/index.ts` as an Edge Function named
+**document-access**. You can use the dashboard's Edge Function editor, or:
+
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase functions deploy document-access --no-verify-jwt
+```
+
+The function deliberately performs its own token verification with Supabase
+Auth. It does not trust decoded JWT claims or a caller-supplied email/user ID.
+The project supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+`SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically. Keep these values
+on the server. The default allowed website origin is `https://rlk.com.np`.
+
+## 5. Connect the website
+
+Set only the following public settings in `document-library-config.js`:
+
+```js
+window.RLK_DOCUMENT_LIBRARY = Object.freeze({
+  supabaseUrl: 'https://YOUR_PROJECT_REF.supabase.co',
+  publishableKey: 'YOUR_PUBLISHABLE_KEY'
+});
+```
+
+Publish that change, then open `https://rlk.com.np/document-admin.html` and verify
+the email you want to use as owner. Before granting owner rights, the page
+will correctly say that this account does not have owner access.
+
+## 6. Grant your verified account owner rights
+
+In the SQL Editor, replace `YOUR_OWNER_EMAIL` below with the email you just
+verified, and run:
+
+```sql
+insert into public.library_owners(user_id)
+select id from auth.users
+where lower(email) = lower('YOUR_OWNER_EMAIL')
+  and email_confirmed_at is not null
+on conflict do nothing;
+```
+
+Check that exactly your intended account is an owner:
+
+```sql
+select u.email from public.library_owners o
+join auth.users u on u.id = o.user_id;
+```
+
+Return to the owner page and choose Refresh access. Do not grant owner rights
+to readers. Hiding the owner-page URL is not an access-control mechanism;
+database policies protect it even if its address is known.
+
+## 7. Upload and approve
+
+1. Upload each PDF through **Upload privately** in the owner dashboard. PDF
+   files are limited to 25 MB. A file must exist before access can be approved.
+2. Visitors verify their email, choose a document, and submit name, affiliation
+   and purpose. Only that reader and the owner can read the request.
+3. Review requests in the owner dashboard. Choose 1 hour, 24 hours, 7 days or
+   30 days, then Approve access. Decline or Revoke access are also available.
+4. Readers return to the library with the same verified email to check access.
+   There is **no automatic approval-notification email** in this version.
+   The dashboard's Notify reader by email link opens your mail application
+   with the public library link; send it only when you choose.
+5. Add other reports through **Add a report**. Only the title, year, category
+   and scope/methods description are public. Upload the PDF separately.
+
+## Access boundaries
+
+- Readers cannot approve requests, change expiry, list other readers, obtain
+  private file records, upload files, or read the private Storage bucket.
+- The server checks the authenticated reader, approval and expiry for every
+  opening. Signed file links last at most **60 seconds**, capped by the
+  remaining access period. A previously issued link may work for that small
+  interval after revocation. Do not describe revocation as erasing a file
+  already open, cached or saved.
+- The browser retains the access token only in tab session storage, does not
+  persist refresh tokens, and asks the reader to sign in again after expiry.
+- Approved readers can save or photograph a document. This is access control,
+  not DRM. Never share a document whose distribution is not authorized.
+- PDFs uploaded to GitHub in the past are not made private by this system.
+
+## Final activation checks
+
+Use two separate verified reader accounts and the owner account. Confirm that
+a reader sees only their own requests, cannot call owner RPCs, and cannot use
+a direct Storage URL. Approve a short access period, open the document, revoke
+it and check that further openings fail. Confirm that existing signed links
+expire within 60 seconds and that the bucket remains marked Private.
+
+Until these steps are completed on the real project, the private portal is
+**prepared but not activated**. The public portfolio stays on GitHub Pages.

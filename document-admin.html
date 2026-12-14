@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Document Administration | Rupesh Lal Karn</title>
+<meta name="description" content="Owner workspace for private document access.">
+<link rel="canonical" href="https://rlk.com.np/document-admin.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="research-template.css?v=20261123-full-search">
+<link rel="stylesheet" href="navigation.css?v=20261208-bilingual-brand">
+<link rel="stylesheet" href="document-library.css?v=20261214">
+<script src="search-engine.js?v=20261123-full-search" defer>
+</script>
+<script src="navigation.js?v=20261208-technical-english" defer>
+</script>
+<script src="language-switch.js?v=20261208-technical-english" defer>
+</script>
+<script src="document-library-config.js?v=20261214" defer>
+</script>
+<script src="document-library.js?v=20261214" defer>
+</script>
+</head>
+<body class="research-template library-page" data-library-page="owner">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="rlk-header" data-rlk-header="">
+<div class="rlk-header-inner">
+<a class="rlk-brand notranslate" href="index.html" translate="no" lang="en">
+<span class="rlk-brand-name">Rupesh Lal Karn</span>
+<span class="rlk-brand-ne" lang="ne">रुपेश लाल कर्ण</span>
+</a>
+<button aria-controls="rlk-navigation" aria-expanded="false" class="rlk-menu-button" type="button">Menu</button>
+<nav aria-label="Main navigation" class="rlk-nav" id="rlk-navigation">
+<a href="index.html">Home</a>
+<a href="research.html">Research</a>
+<a href="experience.html">Experience</a>
+<a href="publications.html">Publications</a>
+<a href="projects.html">Projects</a>
+<a href="skills.html">Skills</a>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+<main class="wrap" id="main">
+<nav class="rlk-page-navigation" aria-label="Return navigation">
+<a href="documents.html">← Back to Document Library</a>
+</nav>
+<header class="hero">
+<p class="eyebrow">Owner workspace</p>
+<h1>Document Administration</h1>
+<p class="lead">Review access requests, manage private PDFs and set individual access periods.</p>
+</header>
+<p id="library-notice" class="library-notice" role="status" aria-live="polite">The owner workspace is being connected. No documents can be uploaded or opened here yet.</p>
+<section id="library-access" class="library-account" data-connected hidden aria-labelledby="account-title">
+ <div>
+<p class="eyebrow">Owner access</p>
+<h2 id="account-title">Your document access</h2>
+<p>Sign in with the verified owner email to manage the library.</p>
+</div>
+ <div class="library-panel">
+ <form id="email-form">
+<label for="reader-email">Email address</label>
+<input id="reader-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+<button class="library-button" type="submit">Send verification code</button>
+</form>
+ <form id="code-form" hidden>
+<label for="reader-code">Verification code</label>
+<p class="library-small">Enter the code sent to <span id="code-email">
+</span>.</p>
+<input id="reader-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required>
+<button class="library-button" type="submit">Verify email</button>
+<button type="button" class="library-text-button" id="change-email">Use another email</button>
+</form>
+ <div id="session-panel" hidden>
+<p>Signed in as <strong id="session-email" class="notranslate" translate="no">
+</strong>
+</p>
+<div class="library-actions">
+<button id="refresh-access" class="library-button" type="button">Refresh access</button>
+<button id="sign-out" class="library-secondary" type="button">Sign out</button>
+</div>
+</div>
+ <p id="auth-message" class="library-feedback" role="status" aria-live="polite">
+</p>
+ </div>
+</section>
+<div id="owner-workspace" hidden>
+<section aria-labelledby="review-title">
+<div class="library-section-heading">
+<div>
+<p class="eyebrow">Access management</p>
+<h2 id="review-title">Requests &amp; permissions</h2>
+</div>
+<button type="button" class="library-secondary" id="refresh-requests">Refresh requests</button>
+</div>
+<p id="owner-summary">
+</p>
+<div id="owner-requests" class="owner-requests">
+</div>
+<p class="library-small">Revoking access blocks new openings immediately. A link already issued remains valid for up to 60 seconds. Saved copies cannot be recalled.</p>
+<p id="owner-message" class="library-feedback" role="status" aria-live="polite">
+</p>
+</section>
+<section class="owner-upload" aria-labelledby="upload-title">
+<div>
+<p class="eyebrow">Private files</p>
+<h2 id="upload-title">Upload a document</h2>
+<p>PDF files are stored privately. Upload the PDF before approving its first request.</p>
+<div id="owner-files">
+</div>
+</div>
+<form id="upload-form" class="library-panel">
+<label for="upload-document">Document</label>
+<select id="upload-document" required>
+</select>
+<label for="upload-pdf">PDF file · maximum 25 MB</label>
+<input id="upload-pdf" type="file" accept="application/pdf,.pdf" required>
+<button class="library-button" type="submit">Upload privately</button>
+<p id="upload-message" class="library-feedback" role="status" aria-live="polite">
+</p>
+</form>
+</section>
+<section aria-labelledby="catalog-title">
+<p class="eyebrow">Public catalog</p>
+<h2 id="catalog-title">Add a report</h2>
+<p>Only the title and description below become public. Use scope and methods, keeping unpublished results in the private PDF.</p>
+<form id="catalog-form" class="library-panel library-form-grid">
+<div>
+<label for="catalog-id">Short document ID</label>
+<input id="catalog-id" name="id" pattern="[a-z0-9][a-z0-9-]{0,63}" maxlength="64" placeholder="research-report" required>
+</div>
+<div>
+<label for="catalog-year">Year</label>
+<input id="catalog-year" name="year" type="number" min="1900" max="2200" required>
+</div>
+<div>
+<label for="catalog-category">Document type</label>
+<select id="catalog-category" name="category">
+<option>Research report</option>
+<option>Master’s thesis</option>
+<option>Undergraduate project</option>
+<option>Other document</option>
+</select>
+</div>
+<div class="library-span">
+<label for="catalog-title-input">Public title</label>
+<input id="catalog-title-input" name="title" minlength="3" maxlength="300" required>
+</div>
+<div class="library-span">
+<label for="catalog-description">Public description</label>
+<textarea id="catalog-description" name="description" rows="3" minlength="10" maxlength="1200" required>
+</textarea>
+</div>
+<div class="library-span">
+<button class="library-button" type="submit">Add to public catalog</button>
+<p id="catalog-message" class="library-feedback" role="status" aria-live="polite">
+</p>
+</div>
+</form>
+</section>
+</div>
+</main>
+<footer>
+<div class="wrap footer-inner">
+<span class="notranslate" translate="no" lang="en">Rupesh Lal Karn · रुपेश लाल कर्ण</span>
+<div>
+<a href="documents.html">Research Document Library</a> · <a href="document-admin.html">Owner sign in</a> · <a href="contact.html">Contact</a>
+</div>
+</div>
+</footer>
+</body>
+</html>
