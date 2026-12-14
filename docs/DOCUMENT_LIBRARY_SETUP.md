@@ -101,6 +101,11 @@ particular recipient’s identity matters.
   rendered as continuously scrolling canvas pages with zoom and a full-screen
   option. Only nearby pages keep rendered canvases in memory. There is no native PDF
   toolbar, print button or download button. Printed website output hides pages.
+- The reader’s search icon (or Ctrl/Cmd+F) finds words and phrases across the
+  document, highlights matches and navigates between them. Search text and its
+  index stay in tab memory, are never sent to an external search service, and
+  are cleared when access expires or is revoked. Search requires PDF text;
+  image-only scans need OCR before upload to make their contents searchable.
 - This is access control, **not DRM**. Valid links can be forwarded; an authorized
   reader can use browser tools, screenshots or other means to retain a copy.
   Removing buttons cannot prevent all downloading or copying. Already received

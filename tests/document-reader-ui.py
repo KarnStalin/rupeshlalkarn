@@ -7,6 +7,8 @@ work=Path('/workspace/work/library-guest');work.mkdir(exist_ok=True)
 doc=fitz.open()
 for i in range(12):
  page=doc.new_page();page.insert_text((72,72),f'Reading room test - page {i+1}')
+ if i in [4,8]:page.insert_text((72,300),'Jatropha fuel blend improves emission performance.')
+ if i==8:page.insert_text((72,400),'A second Jatropha fuel blend sample.')
 pdf=doc.tobytes();doc.close()
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);errors=[]
@@ -45,12 +47,32 @@ with sync_playwright() as p:
   # Browsers without the Fullscreen API get an expanded, full-window reader.
   pg.evaluate('document.querySelector("#reading-viewer").requestFullscreen=undefined')
   pg.get_by_role('button',name='Full screen',exact=True).click();expect(pg.locator('#reading-viewer')).to_have_class(re.compile('is-expanded'));pg.keyboard.press('Escape');expect(pg.locator('#reading-fullscreen')).to_have_attribute('aria-pressed','false')
+  pg.get_by_role('button',name='Search this document',exact=True).click();expect(pg.get_by_role('search',name='Search this document')).to_be_visible()
+  pg.get_by_label('Find in document',exact=True).fill('JATROPHA fuel blend')
+  expect(pg.locator('#reading-search-status')).to_have_text('1 of 3 matches · Page 5')
+  expect(pg.locator('[data-page="5"] .reading-match.is-active')).to_have_count(1)
+  expect(pg.locator('[data-page="5"]')).to_have_attribute('data-ready','')
+  assert pg.locator('[data-page="5"] .reading-match.is-active').evaluate('(n)=>{const a=n.getBoundingClientRect(),b=document.querySelector("#reading-stage").getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom}')
+  pg.get_by_role('button',name='Next match',exact=True).click();expect(pg.locator('#reading-search-status')).to_have_text('2 of 3 matches · Page 9')
+  expect(pg.locator('[data-page="9"] .reading-match.is-active')).to_have_count(1)
+  pg.get_by_label('Find in document',exact=True).press('Enter');expect(pg.locator('#reading-search-status')).to_have_text('3 of 3 matches · Page 9')
+  pg.get_by_label('Find in document',exact=True).press('Enter');expect(pg.locator('#reading-search-status')).to_have_text('1 of 3 matches · Page 5')
+  pg.get_by_role('button',name='Previous match',exact=True).click();expect(pg.locator('#reading-search-status')).to_have_text('3 of 3 matches · Page 9')
+  pg.get_by_label('Find in document',exact=True).fill('no_such_text_123');expect(pg.locator('#reading-search-status')).to_have_text('No matches found. Try another word or phrase.');expect(pg.get_by_role('button',name='Next match',exact=True)).to_be_disabled()
+  pg.get_by_label('Find in document',exact=True).fill('Jatropha');expect(pg.locator('#reading-search-status')).to_have_text('1 of 3 matches · Page 5')
+  pg.get_by_role('button',name='Full screen',exact=True).click();expect(pg.locator('#reading-fullscreen')).to_have_attribute('aria-pressed','true');expect(pg.get_by_label('Find in document',exact=True)).to_be_visible()
+  expect(pg.locator('[data-page="5"] .reading-match.is-active')).to_have_count(1);pg.screenshot(path=str(work/f'reader-search-fullscreen-{width}.png'))
+  pg.get_by_role('button',name='Exit full screen',exact=True).click();expect(pg.locator('#reading-fullscreen')).to_have_attribute('aria-pressed','false')
+  pg.get_by_role('button',name='Close document search',exact=True).click();expect(pg.locator('#reading-search-panel')).to_be_hidden();expect(pg.locator('.reading-match')).to_have_count(0)
+  pg.keyboard.press('Control+f');expect(pg.get_by_label('Find in document',exact=True)).to_be_focused();pg.keyboard.press('Escape');expect(pg.locator('#reading-search-panel')).to_be_hidden()
+  pg.get_by_role('button',name='Search this document',exact=True).click();pg.get_by_label('Find in document',exact=True).fill('Jatropha');expect(pg.locator('#reading-search-status')).to_have_text('1 of 3 matches · Page 5')
+  assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
   pg.screenshot(path=str(work/f'reader-scroll-{width}.png'),full_page=True)
   pg.emulate_media(media='print');assert not pg.locator('canvas').first.is_visible();pg.emulate_media(media='screen')
   if width==390:
    state['expires']=time.time()+1.5;pg.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
   else:
    pg.get_by_role('button',name='Full screen',exact=True).click();state['revoked']=True;pg.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
-  expect(pg.locator('#reading-viewer')).to_be_hidden(timeout=10000);assert pg.locator('canvas').count()==0;assert pg.locator('.reading-accessible').count()==0;assert pg.evaluate('document.fullscreenElement===null');pg.close()
+  expect(pg.locator('#reading-viewer')).to_be_hidden(timeout=10000);assert pg.locator('canvas').count()==0;assert pg.locator('.reading-page-slot .reading-accessible').count()==0;assert pg.locator('#reading-search-input').input_value()=='';assert pg.locator('#reading-search-status').text_content()=='';assert pg.locator('.reading-match').count()==0;assert pg.evaluate('document.fullscreenElement===null');pg.close()
  assert not errors,errors
- b.close();print('PASS continuous scrolling, lazy rendering, mobile layout, full screen and fallback, zoom, no previous/next or print/download controls, expiry and revocation clearing.')
+ b.close();print('PASS continuous scrolling, lazy rendering, mobile layout, full screen and fallback, zoom, no previous/next or print/download controls, document search with highlights and navigation, expiry and revocation clearing.')

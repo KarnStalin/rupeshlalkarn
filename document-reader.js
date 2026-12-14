@@ -1,4 +1,5 @@
 import * as pdfjs from './vendor/pdfjs/pdf.mjs';
+import { normalizeText, buildTextIndex, findOccurrences } from './document-reader-search.js?v=20261214-find';
 const $ = selector => document.querySelector(selector);
 const config = window.RLK_DOCUMENT_LIBRARY || {};
 const sessionKey = 'rlk-private-reading-token';
@@ -6,6 +7,10 @@ const stage = $('#reading-stage'), viewer = $('#reading-viewer');
 let token = '', pdf = null, loading = null, stopped = false, expiryTimer, heartbeat;
 let currentPage = 1, pageObserver, slots = [], queue = [], activeRenders = 0, layoutVersion = 0;
 let firstSize, recipient = '', resizeTimer, scrollFrame;
+let searchVersion = 0, searchTimer, searchQuery = '', searchMatches = [], activeMatch = -1, pendingSearchJump = null;
+let searching = false, searchedPages = 0, searchLimited = false;
+const searchCache = new Map();
+const measure = document.createElement('canvas').getContext('2d');
 const project = String(config.supabaseUrl || '').replace(/\/$/, '');
 const validProject = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project);
 const message = text => { $('#reading-message').textContent = text; $('#reading-message').hidden = !text; };
@@ -17,10 +22,13 @@ function exitExpanded() {
 function release(slot) {
   slot.ready = false; slot.queued = false; slot.task?.cancel();
   slot.canvas.width = 0; slot.canvas.height = 0; slot.text.textContent = '';
+  slot.highlights.replaceChildren(); slot.searchPage = null;
   slot.node.removeAttribute('data-ready'); queue = queue.filter(item => item !== slot);
 }
 function stop(text) {
   if (stopped) return; stopped = true; layoutVersion++;
+  searchVersion++; clearTimeout(searchTimer); searchCache.clear(); searchMatches = []; pendingSearchJump = null;
+  $('#reading-search-input').value = ''; $('#reading-search-status').textContent = '';
   clearTimeout(expiryTimer); clearInterval(heartbeat); clearTimeout(resizeTimer); cancelAnimationFrame(scrollFrame); forget();
   pageObserver?.disconnect(); slots.forEach(release); slots = []; queue = [];
   stage.replaceChildren(); loading?.destroy().catch(() => {}); viewer.hidden = true;
@@ -79,7 +87,9 @@ async function renderSlot(slot) {
     await slot.task.promise; slot.task = null; if (!usable()) return;
     const text = await page.getTextContent(); if (!usable()) return;
     slot.text.textContent = text.items.map(item => item.str || '').join(' ');
-    slot.ready = true; slot.node.dataset.ready = ''; message('');
+    slot.searchPage = { ...buildTextIndex(text.items), items: text.items, styles: text.styles, viewport };
+    searchCache.set(slot.number, slot.searchPage.text);
+    slot.ready = true; slot.node.dataset.ready = ''; highlightMatches(slot); message('');
   } catch (error) {
     if (usable() && error.name !== 'RenderingCancelledException') stop('This page could not be opened. Reopen the link from your approval email.');
   } finally {
@@ -123,11 +133,120 @@ function mountPages() {
     const watermark = document.createElement('div'); watermark.className = 'reading-watermark'; watermark.setAttribute('aria-hidden', 'true');
     watermark.textContent = `Private reading copy · ${recipient}`;
     const text = document.createElement('p'); text.className = 'reading-accessible';
-    node.append(canvas, watermark, text); fragment.append(node);
-    slots.push({ number, node, canvas, text, wanted: false, ready: false, busy: false, queued: false });
+    const highlights = document.createElement('div'); highlights.className = 'reading-highlights'; highlights.setAttribute('aria-hidden', 'true');
+    node.append(canvas, highlights, watermark, text); fragment.append(node);
+    slots.push({ number, node, canvas, text, highlights, wanted: false, ready: false, busy: false, queued: false });
   }
   stage.replaceChildren(fragment); layoutPages(false);
 }
+function searchStatus() {
+  const count = searchMatches.length;
+  const progress = searching ? ` · Searching ${searchedPages} / ${pdf.numPages} pages…` : '';
+  $('#reading-search-status').textContent = !searchQuery ? 'Type a word or phrase to search this document.' : count ? `${activeMatch + 1} of ${count}${searchLimited ? '+' : ''} matches · Page ${searchMatches[activeMatch].page}${progress}` : searching ? `Searching ${searchedPages} / ${pdf.numPages} pages…` : 'No matches found. Try another word or phrase.';
+  $('#reading-match-prev').disabled = !count; $('#reading-match-next').disabled = !count;
+}
+function highlightMatches(slot) {
+  slot.highlights.replaceChildren();
+  if (!slot.ready || !slot.searchPage || !searchQuery || stopped) return;
+  const { items, segments, styles, viewport } = slot.searchPage;
+  searchMatches.forEach((match, matchIndex) => {
+    if (match.page !== slot.number) return;
+    for (const segment of segments) {
+      const start = Math.max(segment.start, match.start), end = Math.min(segment.end, match.end);
+      if (start >= end) continue;
+      const item = items[segment.itemIndex]; if (!item.width || !segment.display) continue;
+      const transform = pdfjs.Util.transform(viewport.transform, item.transform);
+      const angle = Math.atan2(transform[1], transform[0]);
+      const height = Math.hypot(transform[2], transform[3]);
+      measure.font = `${height}px ${styles[item.fontName]?.fontFamily || 'sans-serif'}`;
+      const total = measure.measureText(segment.display).width || 1;
+      const prefix = measure.measureText(segment.display.slice(0, start - segment.start)).width / total;
+      const portion = measure.measureText(segment.display.slice(start - segment.start, end - segment.start)).width / total;
+      const width = item.width * viewport.scale;
+      const ascent = styles[item.fontName]?.ascent ?? .8;
+      const x = transform[4] + Math.cos(angle) * width * prefix + Math.sin(angle) * height * ascent;
+      const y = transform[5] + Math.sin(angle) * width * prefix - Math.cos(angle) * height * ascent;
+      const mark = document.createElement('span'); mark.className = 'reading-match' + (matchIndex === activeMatch ? ' is-active' : '');
+      mark.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(2, width * portion)}px;height:${height}px;transform:rotate(${angle}rad)`;
+      slot.highlights.append(mark);
+    }
+  });
+  if (pendingSearchJump?.page === slot.number && pendingSearchJump.version === searchVersion) {
+    const active = slot.highlights.querySelector('.is-active');
+    if (active) stage.scrollTop = slot.node.offsetTop + parseFloat(active.style.top) - stage.clientHeight * .3;
+    pendingSearchJump = null;
+  }
+}
+function selectMatch(index) {
+  if (!searchMatches.length || stopped) return;
+  activeMatch = (index + searchMatches.length) % searchMatches.length;
+  const match = searchMatches[activeMatch]; const slot = slots[match.page - 1];
+  pendingSearchJump = { page: match.page, version: searchVersion };
+  stage.scrollTop = slot.node.offsetTop;
+  for (const visible of slots) if (visible.ready) highlightMatches(visible);
+  searchStatus();
+}
+async function runSearch() {
+  const version = ++searchVersion;
+  searchQuery = normalizeText($('#reading-search-input').value); searchMatches = []; activeMatch = -1;
+  pendingSearchJump = null; searchedPages = 0; searchLimited = false; searching = Boolean(searchQuery);
+  slots.forEach(slot => slot.highlights.replaceChildren()); searchStatus();
+  if (!searchQuery || stopped) return;
+  let lastAccessCheck = 0;
+  try {
+    for (let number = 1; number <= pdf.numPages; number++) {
+      if (stopped || version !== searchVersion) return;
+      if (Date.now() - lastAccessCheck > 5000) { if (!await checkAccess()) return; lastAccessCheck = Date.now(); }
+      let text = searchCache.get(number);
+      if (text === undefined) {
+        const page = await pdf.getPage(number);
+        if (stopped || version !== searchVersion) return;
+        const content = await page.getTextContent();
+        if (stopped || version !== searchVersion) return;
+        text = buildTextIndex(content.items).text; searchCache.set(number, text);
+      }
+      const found = findOccurrences(text, searchQuery, 2001 - searchMatches.length);
+      for (const match of found) searchMatches.push({ ...match, page: number });
+      searchedPages = number;
+      if (searchMatches.length > 2000) { searchMatches.length = 2000; searchLimited = true; }
+      if (activeMatch < 0 && searchMatches.length) selectMatch(0);
+      else { const slot = slots[number - 1]; if (slot.ready) highlightMatches(slot); }
+      searchStatus();
+      if (searchLimited) break;
+      // Yield while scanning long reports, including when using cached text.
+      if (number % 5 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    if (stopped || version !== searchVersion) return;
+    searching = false; searchStatus();
+  } catch {
+    if (!stopped && version === searchVersion) { searching = false; $('#reading-search-status').textContent = 'Search could not finish. Please try again.'; }
+  }
+}
+function openSearch() {
+  if (!pdf || stopped) return;
+  $('#reading-search-panel').hidden = false; $('#reading-search-toggle').setAttribute('aria-expanded', 'true');
+  $('#reading-search-input').focus(); $('#reading-search-input').select(); layoutPages();
+}
+function closeSearch() {
+  searchVersion++; clearTimeout(searchTimer); searchQuery = ''; searchMatches = []; pendingSearchJump = null;
+  searching = false; activeMatch = -1; $('#reading-search-input').value = '';
+  $('#reading-search-panel').hidden = true; $('#reading-search-toggle').setAttribute('aria-expanded', 'false');
+  slots.forEach(slot => slot.highlights.replaceChildren()); searchStatus(); layoutPages(); $('#reading-search-toggle').focus();
+}
+$('#reading-search-toggle').addEventListener('click', () => { if ($('#reading-search-panel').hidden) openSearch(); else closeSearch(); });
+$('#reading-search-close').addEventListener('click', closeSearch);
+$('#reading-search-input').addEventListener('input', () => {
+  searchVersion++; clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 250);
+});
+$('#reading-search-panel').addEventListener('submit', event => {
+  event.preventDefault(); clearTimeout(searchTimer);
+  if (normalizeText($('#reading-search-input').value) !== searchQuery) runSearch(); else selectMatch(activeMatch + 1);
+});
+$('#reading-search-input').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); selectMatch(activeMatch - 1); }
+});
+$('#reading-match-prev').addEventListener('click', () => selectMatch(activeMatch - 1));
+$('#reading-match-next').addEventListener('click', () => selectMatch(activeMatch + 1));
 async function start() {
   if (location.hostname === 'rlk-com-np.translate.goog') { location.replace('https://rlk.com.np/document-reader.html' + location.hash); return; }
   if (config.enabled === false || !validProject) throw new Error('The reading room is temporarily unavailable.');
@@ -163,6 +282,8 @@ $('#reading-zoom').addEventListener('change', () => layoutPages());
 stage.addEventListener('scroll', () => { cancelAnimationFrame(scrollFrame); scrollFrame = requestAnimationFrame(updatePageCount); }, { passive: true });
 stage.addEventListener('contextmenu', event => event.preventDefault());
 document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f' && pdf && !stopped) { event.preventDefault(); openSearch(); }
+  if (event.key === 'Escape' && !$('#reading-search-panel').hidden && !stopped) { event.preventDefault(); closeSearch(); return; }
   if ((event.ctrlKey || event.metaKey) && ['p','s'].includes(event.key.toLowerCase())) event.preventDefault();
   if (event.key === 'Escape' && viewer.classList.contains('is-expanded')) { exitExpanded(); expandedState(); $('#reading-fullscreen').focus(); }
 });
