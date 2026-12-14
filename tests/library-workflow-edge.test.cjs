@@ -2,7 +2,7 @@ const {test}=require('node:test');const assert=require('node:assert/strict');con
 const source=stripTypeScriptTypes(fs.readFileSync('supabase/functions/library-workflow/index.ts','utf8').replace(/^import .*?;\n/,''));
 async function setup(options={}){
  const utils=await import('../supabase/functions/library-workflow/utils.ts');let handler;const calls=[];
- const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'server-only',SUPABASE_ANON_KEY:'public',LIBRARY_OWNER_EMAIL:'owner@example.test',LIBRARY_LINK_KEY:'a'.repeat(64),LIBRARY_MAIL_WORKER_TOKEN:'worker',LIBRARY_RATE_SALT:'salt',RESEND_API_KEY:'server-mail-test'};
+ const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'server-only',SUPABASE_ANON_KEY:'public',LIBRARY_OWNER_EMAIL:'owner@example.test',LIBRARY_LINK_KEY:'a'.repeat(64),LIBRARY_MAIL_WORKER_TOKEN:'worker',LIBRARY_RATE_SALT:'salt',RESEND_API_KEY:options.invalidMail?'short-token':'re_'+ 'test'.repeat(8)};
  const fetch=async(url,init={})=>{
   calls.push({url,init});let data=[];
   if(url.endsWith('/auth/v1/user'))return Response.json({id:'actual-user',email:'user@example.test',email_confirmed_at:'2026-01-01'});
@@ -36,3 +36,5 @@ test('owner actions require verified actual owner; forged IDs and foreign origin
  assert.equal((await a.invoke({action:'preview',documentId:'masters-thesis',ownerId:'forged'},{headers:{Authorization:'Bearer user'}})).status,403);
  assert.equal((await a.invoke({action:'manifest'},{headers:{Origin:'https://evil.test'}})).status,403);
 });
+
+test('a malformed email secret fails requests clearly before accepting data',async()=>{const a=await setup({invalidMail:true});assert.equal((await a.invoke({action:'request',documentId:'masters-thesis',email:'reader@example.test',name:'Reader',purpose:'Academic research reading.'})).status,503);assert.ok(!a.calls.some(x=>x.url.includes('submit_reading_request')));});

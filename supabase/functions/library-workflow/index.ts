@@ -8,6 +8,7 @@ const linkKey = Deno.env.get('LIBRARY_LINK_KEY')!;
 const workerKey = Deno.env.get('LIBRARY_MAIL_WORKER_TOKEN')!;
 const rateSalt = Deno.env.get('LIBRARY_RATE_SALT')!;
 const resendKey = Deno.env.get('RESEND_API_KEY');
+const mailConfigured = /^re_[A-Za-z0-9_-]{20,100}$/.test(resendKey||'');
 const cors = {
   'Access-Control-Allow-Origin':origin, 'Vary':'Origin', 'Cache-Control':'no-store, private',
   'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-reading-token,range',
@@ -67,7 +68,7 @@ async function readingGrant(token: unknown) {
   return {grant,doc,path:files[0].storage_path,expiry};
 }
 async function sendMail(jobId: string|null=null) {
-  if(!resendKey)return {sent:0,queued:true};
+  if(!mailConfigured)return {sent:0,queued:true};
   const jobs=await rpc('claim_reading_mail',{p_job:jobId});let sent=0;
   for(const job of jobs) {
     try {
@@ -115,7 +116,7 @@ Deno.serve(async request=>{
     }
     if(body.action==='request') {
       if(body.website)return json({message:'Your request has been submitted.'},202);
-      if(!resendKey)throw new PublicError(503,'Requests are temporarily unavailable. Please contact the author by email.');
+      if(!mailConfigured)throw new PublicError(503,'Requests are temporarily unavailable. Please contact the author by email.');
       const input=guestInput(body);const doc=await documentInfo(input.documentId);const job=crypto.randomUUID();
       const ip=(request.headers.get('X-Forwarded-For')||request.headers.get('CF-Connecting-IP')||'unknown').split(',').at(-1)!.trim();
       const payload=await seal({kind:'owner_request',to:ownerEmail,documentTitle:doc.title,name:input.name,email:input.email,affiliation:input.affiliation,purpose:input.purpose},linkKey);
@@ -149,7 +150,7 @@ Deno.serve(async request=>{
       if(!['approved','denied','revoked'].includes(decision))throw new PublicError(400,'Invalid decision.');
       let expiry:string|null=null;let payload:string|null=null;let hash:string|null=null;
       if(decision==='approved') {
-        if(!resendKey)throw new PublicError(503,'Automatic email is not configured yet.');
+        if(!mailConfigured)throw new PublicError(503,'Automatic email is not configured yet.');
         const files=await db('document_files?document_id=eq.'+doc.id+'&select=document_id');if(!files.length)throw new PublicError(400,'Upload the private PDF before approving.');
         const hours=Number(body.hours);
         if(body.decision==='resend') {
