@@ -1,8 +1,9 @@
 # Send library verification emails with Resend
 
-The database and private access function are ready. Email sign-in remains off
-until a sender is verified and custom SMTP is connected. No paid GitHub plan is
-required. Resend offers a free plan; review its current limits when signing up.
+The sending domain, custom SMTP, both email-code templates and verified owner
+registration are configured for this project. The steps below are retained as
+a reference. No paid GitHub plan is required. Resend offers a free plan; review
+its current limits when signing up.
 
 ## First: create the sender
 
@@ -51,7 +52,7 @@ as the owner, and check access before enabling the website's sign-in flow.
 The templates need `{{ .Token }}` in both Magic Link and Confirm signup.
 Never grant owner access to an unverified address.
 
-Until then, the public catalog continues to accept email requests and private
-PDF uploads remain disabled. There is no owner verification email to enter yet.
+For any future deployment, keep sign-in disabled until these steps are complete.
+This project has completed owner verification and now uses its live sign-in flow.
 
 Official instructions: https://resend.com/docs/send-with-supabase-smtp

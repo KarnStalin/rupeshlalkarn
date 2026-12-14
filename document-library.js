@@ -236,7 +236,7 @@
       busy(event.submitter, async () => {
         if (!owner) throw new Error('Owner access required.');
         const file = $('#upload-pdf').files[0];
-        if (!file || !file.name.toLowerCase().endsWith('.pdf') || file.size > 25 * 1024 * 1024 || await file.slice(0,5).text() !== '%PDF-') throw new Error('Choose a PDF file no larger than 25 MB.');
+        if (!file || !file.name.toLowerCase().endsWith('.pdf') || file.size > 50 * 1024 * 1024 || await file.slice(0,5).text() !== '%PDF-') throw new Error('Choose a PDF file no larger than 50 MB.');
         const id = $('#upload-document').value;
         const path = `${id}/${crypto.randomUUID()}.pdf`;
         await api(`/storage/v1/object/research-documents/${path}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' } });

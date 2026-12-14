@@ -16,8 +16,10 @@ entries and the owner-check function are present, confirming the database setup
 has been applied. The `document-access` function is deployed, its missing/invalid
 sign-in checks return 401, and live checks confirm that the bucket is private and
 readers cannot approve themselves. The site URL is `https://rlk.com.np` and OTP
-expiry is 10 minutes. Activation remains `enabled: false` pending custom SMTP,
-verification-email templates and verified owner registration.
+expiry is 10 minutes. Custom Resend SMTP and both email-code templates are
+configured, the selected owner email is verified and registered, and the original
+master’s thesis is held in private storage. The website is enabled with
+`enabled: true`. Public catalog descriptions remain separate from private PDFs.
 
 The official Supabase CLI has been authorized for this setup. Its administrative
 credential is stored outside the repository and must never be committed. The
@@ -41,6 +43,9 @@ the thesis/report PDFs into this repository, including old branches or commits.
 In the Supabase SQL Editor, run the complete contents of:
 
 `supabase/migrations/202612140001_document_library.sql`
+
+Then run `supabase/migrations/202612140002_document_file_limit.sql` to apply the
+50 MiB private-file allowance used by this library.
 
 Your SQL Editor: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy/sql/new
 
@@ -113,7 +118,7 @@ Set only the following public settings in `document-library-config.js`:
 
 ```js
 window.RLK_DOCUMENT_LIBRARY = Object.freeze({
-  enabled: false,
+  enabled: true,
   supabaseUrl: 'https://zfsksanbgtsqwghutkcy.supabase.co',
   publishableKey: 'YOUR_PUBLISHABLE_KEY'
 });
@@ -152,7 +157,7 @@ database policies protect it even if its address is known.
 ## 7. Upload and approve
 
 1. Upload each PDF through **Upload privately** in the owner dashboard. PDF
-   files are limited to 25 MB. A file must exist before access can be approved.
+   files are limited to 50 MB. A file must exist before access can be approved.
 2. Visitors verify their email, choose a document, and submit name, affiliation
    and purpose. Only that reader and the owner can read the request.
 3. Review requests in the owner dashboard. Choose 1 hour, 24 hours, 7 days or
@@ -187,5 +192,6 @@ a direct Storage URL. Approve a short access period, open the document, revoke
 it and check that further openings fail. Confirm that existing signed links
 expire within 60 seconds and that the bucket remains marked Private.
 
-Until these steps are completed on the real project, the private portal is
-**prepared but not activated**. The public portfolio stays on GitHub Pages.
+The project-specific setup above has now been completed. For a new deployment,
+keep the client disabled until its backend and owner verification are ready.
+The public portfolio stays on GitHub Pages; PDFs remain in private Supabase Storage.

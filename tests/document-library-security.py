@@ -37,7 +37,8 @@ try:
  alter table storage.objects enable row level security;
  grant all on storage.objects to anon,authenticated,service_role;
  """)
- sql((Path(__file__).resolve().parents[1]/'supabase/migrations/202612140001_document_library.sql').read_text())
+ for migration in sorted((Path(__file__).resolve().parents[1]/'supabase/migrations').glob('20261214*_document_*.sql')):
+  sql(migration.read_text())
  sql(f"""insert into auth.users values('{owner}','owner@example.test',now()),('{alice}','alice@example.test',now()),('{bob}','bob@example.test',now()),('{unverified}','unverified@example.test',null);
  insert into public.library_owners values('{owner}');
  insert into public.document_files values('masters-thesis','masters-thesis/12345678.pdf','private-thesis.pdf',now());""")
@@ -75,6 +76,7 @@ try:
  allowed('select status from public.document_requests;','revoked',uid=alice)
  denied(request('masters-thesis','Alice'),uid=alice)
  allowed("select public from storage.buckets where id='research-documents';",'f',role=None)
+ allowed("select file_size_limit from storage.buckets where id='research-documents';",52428800,role=None)
  allowed("select count(*) from public.document_requests;",2,role='service_role')
  print('PASS PostgreSQL migration, verified identity, owner-only decisions/uploads, cross-reader isolation, private Storage, expiry validation, revocation and duplicate requests.')
 finally:

@@ -38,7 +38,7 @@ with sync_playwright() as p:
  for w in [320,390,1440,1920]:
   pg=b.new_page(viewport={'width':w,'height':1000},reduced_motion='reduce');pg.on('pageerror',lambda e:errors.append(str(e)))
   for path in ['documents.html','document-admin.html']:
-   pg.goto(base+path,wait_until='networkidle');assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,path);expect(pg.locator('#library-access')).to_be_hidden()
+   pg.route('**/document-library-config.js*',lambda r:r.fulfill(content_type='application/javascript',body="window.RLK_DOCUMENT_LIBRARY={enabled:false,supabaseUrl:'https://library-test.supabase.co',publishableKey:'sb_publishable_test'}"));pg.goto(base+path,wait_until='networkidle');assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,path);expect(pg.locator('#library-access')).to_be_hidden()
    if path=='documents.html':
     expect(pg.locator('[data-request]')).to_have_count(2);assert all(x.startswith('mailto:') for x in pg.locator('[data-request]').evaluate_all('(ns)=>ns.map(n=>n.getAttribute("href"))'))
     if w in [390,1440]:pg.screenshot(path=str(work/f'catalog-{w}.png'),full_page=True)
