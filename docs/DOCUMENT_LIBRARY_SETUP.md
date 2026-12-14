@@ -11,9 +11,11 @@ Request access links open an email request; the owner dashboard accepts no uploa
 - Project reference: `zfsksanbgtsqwghutkcy`
 
 The URL and publishable key are saved in the website configuration. The key has
-been verified against the project's public Auth settings. Activation is held at
-`enabled: false`: the database migration, Edge Function, email delivery and owner
-registration still need to be completed before protected access is active.
+been verified against the project's public Auth settings. Both seeded catalog
+entries and the owner-check function are present, confirming the database setup
+has been applied. Activation is held at `enabled: false`: the Edge Function,
+email delivery and owner registration still need to be completed before protected
+access is active.
 
 ## 1. Create the project
 
@@ -43,13 +45,18 @@ private file records and a **private** `research-documents` Storage bucket.
 It does not create an owner automatically. Public catalog descriptions contain
 scope and methods, without unpublished numerical results.
 
+If a second run reports `relation "library_owners" already exists`, stop rerunning
+the migration. It normally means the first run already created the tables. Do
+not delete the existing tables; check the catalog and functions before proceeding.
+
 ## 3. Configure email verification
 
 In Authentication:
 
 - Enable the Email provider and email confirmation. Keep anonymous sign-ins off.
 - Set the Site URL to `https://rlk.com.np`.
-- Set the **Magic Link** email template to include the code `{{ .Token }}`.
+- Set both the **Magic Link** and **Confirm signup** email templates to include
+  the code `{{ .Token }}` (the first sign-in can use the signup template).
   For example: “Your Research Document Library verification code is {{ .Token }}.
   If you did not request this, ignore this email.” Set a short OTP expiry,
   such as 10 minutes. The site's code field accepts 6–10 digits.
@@ -68,7 +75,20 @@ https://supabase.com/docs/guides/auth/auth-smtp
 ## 4. Deploy the document access function
 
 Deploy `supabase/functions/document-access/index.ts` as an Edge Function named
-**document-access**. You can use the dashboard's Edge Function editor, or:
+**document-access**. In the dashboard:
+
+1. Open Edge Functions → Deploy a new function → Via Editor.
+2. Name it `document-access` and replace the template with the entire prepared
+   `supabase/functions/document-access/index.ts` file.
+3. Deploy it. In its settings, disable platform JWT verification for this
+   function. The function itself verifies the supplied bearer token with Auth;
+   this is required for the newer asymmetric signing keys as well.
+
+Your Edge Functions: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy/functions
+
+Prepared function: https://github.com/KarnStalin/rupeshlalkarn/blob/main/supabase/functions/document-access/index.ts
+
+Alternatively, use the CLI:
 
 ```sh
 supabase login
