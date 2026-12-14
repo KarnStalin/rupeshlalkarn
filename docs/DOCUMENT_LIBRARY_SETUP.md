@@ -4,6 +4,16 @@ The website interface is ready. Protected document access requires your own
 Supabase project and the setup below. Until connected, the public catalog's
 Request access links open an email request; the owner dashboard accepts no uploads.
 
+## Your project
+
+- Dashboard: https://supabase.com/dashboard/project/zfsksanbgtsqwghutkcy
+- Project URL: `https://zfsksanbgtsqwghutkcy.supabase.co`
+- Project reference: `zfsksanbgtsqwghutkcy`
+
+The URL has been prepared in the website configuration. The publishable key,
+database migration, Edge Function, email delivery and owner registration still
+need to be completed before protected access is active.
+
 ## 1. Create the project
 
 1. Create an account at https://supabase.com/dashboard and create a project.
@@ -57,7 +67,7 @@ Deploy `supabase/functions/document-access/index.ts` as an Edge Function named
 
 ```sh
 supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+supabase link --project-ref zfsksanbgtsqwghutkcy
 supabase functions deploy document-access --no-verify-jwt
 ```
 
@@ -73,7 +83,7 @@ Set only the following public settings in `document-library-config.js`:
 
 ```js
 window.RLK_DOCUMENT_LIBRARY = Object.freeze({
-  supabaseUrl: 'https://YOUR_PROJECT_REF.supabase.co',
+  supabaseUrl: 'https://zfsksanbgtsqwghutkcy.supabase.co',
   publishableKey: 'YOUR_PUBLISHABLE_KEY'
 });
 ```
