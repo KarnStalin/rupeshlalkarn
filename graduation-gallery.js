@@ -1,56 +1,17 @@
-/* Progressive enhancement: the image links also work without JavaScript. */
+/* The degree-entry link opens one photo at a time; source photos stay hidden. */
 (() => {
   const gallery = document.querySelector('[data-graduation-gallery]');
-  if (!gallery) return;
-  const tabs = [...document.querySelectorAll('.academic-tabs [role="tab"]')];
-  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-  function activate(tab, writeHash = false) {
-    tabs.forEach((item, index) => {
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      item.tabIndex = selected ? 0 : -1;
-      panels[index].hidden = !selected;
-    });
-    if (writeHash) {
-      const url = new URL(location.href);
-      url.hash = tab.getAttribute('aria-controls') === 'graduation' ? 'graduation' : 'education';
-      history.replaceState(history.state, '', url);
-    }
-  }
-  function revealHash() {
-    let target;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
-    catch { return; }
-    if (!target) return;
-    const index = panels.findIndex(panel => panel.contains(target));
-    if (index < 0) return;
-    activate(tabs[index]);
-    requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activate(tab, true));
-    tab.addEventListener('keydown', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
-        : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
-        : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
-      if (next < 0) return;
-      event.preventDefault();
-      activate(tabs[next], true);
-      tabs[next].focus();
-    });
-  });
-  revealHash();
-  addEventListener('hashchange', revealHash);
-  if (typeof HTMLDialogElement === 'undefined') return;
+  if (!gallery || typeof HTMLDialogElement === 'undefined') return;
   const links = [...gallery.querySelectorAll('[data-graduation-photo]')];
-  if (!links.length) return;
+  const openers = [...document.querySelectorAll('[data-graduation-open]')];
+  if (!links.length || !openers.length) return;
   const dialog = document.createElement('dialog');
+  dialog.id = 'graduation-viewer';
   dialog.className = 'graduation-viewer';
   dialog.setAttribute('aria-labelledby', 'graduation-viewer-title');
   dialog.innerHTML = `
     <div class="graduation-viewer-top">
-      <h2 class="graduation-viewer-title" id="graduation-viewer-title">Graduation Photos</h2>
+      <h2 class="graduation-viewer-title" id="graduation-viewer-title">Graduation Snaps</h2>
       <button type="button" data-graduation-close autofocus>Close</button>
     </div>
     <figure>
@@ -65,7 +26,7 @@
   const image = dialog.querySelector('img');
   const caption = dialog.querySelector('figcaption');
   let current = 0;
-  let opener = null;
+  let opener = openers[0];
   function show(index) {
     current = (index + links.length) % links.length;
     const link = links[current];
@@ -74,17 +35,35 @@
     const label = link.closest('figure').querySelector('figcaption').textContent.trim();
     caption.textContent = `${current + 1} / ${links.length} · ${label}`;
   }
-  links.forEach((link, index) => {
+  function open(index, trigger = openers[0]) {
+    opener = trigger;
+    show(index);
+    if (!dialog.open) dialog.showModal();
+    document.documentElement.classList.add('graduation-viewer-open');
+  }
+  function bind(link, index) {
     link.setAttribute('aria-haspopup', 'dialog');
+    link.setAttribute('aria-controls', dialog.id);
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      opener = link;
-      show(index);
-      dialog.showModal();
-      document.documentElement.classList.add('graduation-viewer-open');
+      open(index, link.hasAttribute('data-graduation-open') ? link : openers[0]);
     });
-  });
+  }
+  openers.forEach(link => bind(link, 0));
+  links.forEach(bind);
+  function hashTarget() {
+    try { return document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+    catch { return null; }
+  }
+  // Existing photo and search links open the corresponding image directly.
+  function openHash() {
+    const target = hashTarget();
+    if (target && gallery.contains(target)) {
+      const index = links.findIndex(link => link.closest('figure').contains(target));
+      open(index < 0 ? 0 : index);
+    } else if (dialog.open) dialog.close();
+  }
   dialog.querySelector('[data-graduation-close]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-graduation-previous]').addEventListener('click', () => show(current - 1));
   dialog.querySelector('[data-graduation-next]').addEventListener('click', () => show(current + 1));
@@ -102,6 +81,14 @@
   });
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('graduation-viewer-open');
-    if (opener) opener.focus({ preventScroll: true });
+    const target = hashTarget();
+    if (target && gallery.contains(target)) {
+      const url = new URL(location.href);
+      url.hash = 'education';
+      history.replaceState(history.state, '', url);
+    }
+    opener.focus({ preventScroll: true });
   });
+  openHash();
+  addEventListener('hashchange', openHash);
 })();

@@ -788,8 +788,8 @@
   <link rel="stylesheet" href="rlk-cube.css?v=20261214-raised-lettering">
   <link rel="stylesheet" href="identity-banner.css?v=20261208-knowledge-photo">
   <link rel="stylesheet" href="home-colours.css?v=20261209-colour-refresh">
-  <link rel="stylesheet" href="graduation-gallery.css?v=20261214-shortcuts">
-  <script src="graduation-gallery.js?v=20261214-tabs" defer></script>
+  <link rel="stylesheet" href="graduation-gallery.css?v=20261214-degree-viewer">
+  <script src="graduation-gallery.js?v=20261214-degree-viewer" defer></script>
 </head>
 
 <body data-work-theme="materials" data-work-page="index">
@@ -840,9 +840,7 @@
           <a href="Rupesh_Lal_Karn_CV.pdf" class="notranslate" translate="no" lang="en">View CV</a>
           <a href="https://github.com/KarnStalin" class="notranslate" translate="no" lang="en">GitHub</a>
           <!--email_off--><a href="mailto:rkarn@pvamu.edu" class="notranslate" translate="no" lang="en">Email Me</a><!--/email_off-->
-          <a class="graduation-quick-link" href="#graduation">Graduation Snaps</a>
         </div>
-        <p class="identity-milestone"><a href="masters-thesis.html">Master’s Thesis Defended · <time datetime="2026-12-01">December 1, 2026</time></a></p>
         </div>
       <nav class="rlk-cube-nav" aria-label="Research, Learning and Knowledge" data-rlk-cube>
         <div class="rlk-cube-stage" id="rlk-cube-stage">
@@ -1007,11 +1005,7 @@
     <section id="academic-background" class="container academic-background" aria-labelledby="background-heading">
       <p class="section-label">Education &amp; Background</p>
       <h2 id="background-heading">Academic Background</h2>
-      <div class="academic-tabs" role="tablist" aria-label="Academic background">
-        <button type="button" id="academic-education-tab" role="tab" aria-selected="true" aria-controls="academic-education-panel">Education</button>
-        <button type="button" id="academic-graduation-tab" role="tab" aria-selected="false" aria-controls="graduation" tabindex="-1">Graduation Snaps</button>
-      </div>
-      <div class="academic-grid" id="academic-education-panel" role="tabpanel" aria-labelledby="academic-education-tab" data-academic-panel>
+      <div class="academic-grid" id="academic-education-panel">
         <div class="academic-biography" data-impact-reveal>
           <p>My academic path began with Automobile Engineering at <a href="https://tcioe.edu.np/" class="notranslate" translate="no" lang="en">Thapathali Campus</a>, <span class="notranslate" data-scientific-term translate="no" lang="en">Institute of Engineering</span>, <span class="notranslate" data-scientific-term translate="no" lang="en">Tribhuvan University</span>, Nepal. That background in experimental fuel and engine research informs how I approach sample preparation, measurement, and interpretation in materials science.</p>
           <p>At <a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a>, my graduate research brings together functional materials, crystal growth, and performance modelling.</p>
@@ -1025,7 +1019,7 @@
             <p>Mechanical Engineering Concentration</p>
             <p><a href="https://www.pvamu.edu/" class="notranslate" translate="no" lang="en">Prairie View A&amp;M University</a> · Texas, United States</p>
             <p class="graduation-record">Graduated on <time datetime="2026-12-10">December 10, 2026</time>.</p>
-            <p><a class="graduation-date-link" href="#graduation">Graduation Snaps <span aria-hidden="true">→</span></a></p>
+            <p><a class="graduation-date-link" href="graduation/graduation-portrait-1440.webp" data-graduation-open>Graduation Snaps <span aria-hidden="true">→</span></a></p>
             <p class="defense-record" id="thesis-defense">Thesis defense completed on <time datetime="2026-12-01">December 1, 2026</time>.</p>
             <p><a href="masters-thesis.html" class="notranslate" translate="no" lang="en">Physics-Guided Descriptor Modeling of MXene for Thermal, Photothermal, and Electrochemical Applications</a></p>
           </article>
@@ -1038,7 +1032,7 @@
           </article>
         </section>
       </div>
-      <section class="graduation-gallery" id="graduation" role="tabpanel" aria-labelledby="academic-graduation-tab" data-academic-panel data-graduation-gallery hidden>
+      <section class="graduation-gallery" id="graduation" aria-labelledby="graduation-heading" data-graduation-gallery hidden>
         <div class="graduation-header">
           <div>
             <p class="graduation-eyebrow">Academic Milestone</p>

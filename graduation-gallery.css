@@ -1,29 +1,8 @@
-/* Full photographs, with one featured portrait and a compact supporting gallery. */
-.academic-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; padding-bottom: 14px; border-bottom: 1px solid #d1dff0; }
-.academic-tabs [role="tab"] { min-height: 44px; padding: 10px 14px; border: 1px solid #c5d5ed; border-radius: 6px; background: #f2f6ff; color: #174f9f; font: 600 15px/1.5 var(--sans); cursor: pointer; }
-.academic-tabs [role="tab"][aria-selected="true"] { border-color: #1557d2; background: #1557d2; color: #fff; }
-.academic-tabs [role="tab"]:hover { border-color: #7c3dd4; }
-.academic-tabs [role="tab"]:focus-visible { outline: 2px solid #1557d2; outline-offset: 4px; border-radius: 2px; }
-body[data-work-page="index"] .identity-links .graduation-quick-link, .graduation-date-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c8b1eb; border-radius: 6px; background: #f4edff; color: #6330aa; font-weight: 600; text-decoration: none; }
-body[data-work-page="index"] .identity-links .graduation-quick-link:hover, .graduation-date-link:hover { border-color: #7c3dd4; background: #ebe0ff; color: #51218f; }
+/* Graduation photos open only from the master's education entry. */
+.graduation-date-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c8b1eb; border-radius: 6px; background: #f4edff; color: #6330aa; font-weight: 600; text-decoration: none; }
+.graduation-date-link:hover { border-color: #7c3dd4; background: #ebe0ff; color: #51218f; }
 .graduation-date-link:focus-visible { outline: 2px solid #1557d2; outline-offset: 3px; }
-[data-academic-panel][hidden] { display: none !important; }
-.graduation-gallery[data-academic-panel] { margin-top: 0; padding-top: 0; border-top: 0; }
-.graduation-gallery { margin-top: 40px; padding-top: 32px; border-top: 1px solid #d1dff0; }
-.graduation-header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.graduation-header .graduation-eyebrow { margin: 0 0 8px; color: #7139b9; font: 700 11px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-.graduation-header h3 { margin: 0; color: #173e78; font: 400 clamp(28px,2.5vw,36px)/1.2 var(--serif); }
-.graduation-header .graduation-summary { margin: 0; color: #405773; font: 400 14px/1.8 var(--sans); }
-.graduation-summary a { color: #08796e; }
-.graduation-photos { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; align-items: start; gap: 20px; }
-.graduation-photos figure { min-width: 0; margin: 0; }
-.graduation-photos figure > a { position: relative; display: block; overflow: hidden; border: 1px solid #cbd8eb; border-radius: 8px; background: #edf3fc; box-shadow: 0 5px 18px #17365e14; }
-.graduation-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; }
-.graduation-photos figcaption { margin-top: 10px; color: #415b7b; font: 500 13px/1.6 var(--sans); }
-.graduation-enlarge { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #fff; border-radius: 50%; background: #fffffff0; color: #1557d2; font: 600 19px/1 var(--sans); box-shadow: 0 2px 8px #10243833; }
-.graduation-enlarge svg { width: 16px; height: 16px; }
-.graduation-photos a:hover { border-color: #7c3dd4; box-shadow: 0 6px 22px #17365e2b; }
-.graduation-photos a:focus-visible { outline: 3px solid #1557d2; outline-offset: 4px; }
+.graduation-gallery[hidden] { display: none !important; }
 html.graduation-viewer-open { overflow: hidden; }
 .graduation-viewer { box-sizing: border-box; width: min(920px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 18px; border: 1px solid #cad8ec; border-radius: 10px; background: #f8fbff; color: #17365e; box-shadow: 0 20px 80px #07182b66; }
 .graduation-viewer::backdrop { background: #0a1933d9; }
@@ -37,16 +16,7 @@ html.graduation-viewer-open { overflow: hidden; }
 .graduation-viewer figcaption { margin-top: 12px; color: #405773; text-align: center; font: 400 14px/1.6 var(--sans); }
 .graduation-viewer-controls { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
 @media (max-width: 760px) {
-  .graduation-gallery { margin-top: 30px; padding-top: 26px; }
-  .graduation-header { display: block; }
-  .graduation-header .graduation-summary { margin-top: 14px; }
-  .graduation-photos { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 16px; }
-  .graduation-photos figcaption { font-size: 12px; }
   .graduation-viewer { padding: 14px; }
   .graduation-viewer .graduation-viewer-title { font-size: 22px; }
 }
-@media print {
-  .graduation-photos { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .graduation-enlarge, .graduation-viewer { display: none; }
-  .graduation-gallery { break-inside: avoid; }
-}
+@media print { .graduation-date-link, .graduation-viewer { display: none; } }
