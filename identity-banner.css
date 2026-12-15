@@ -86,3 +86,20 @@ body[data-work-page="index"] h1.identity-heading { display: flex; align-items: b
 
 /* Keep the presenter and screen visible in the rotating Knowledge photographs. */
 .identity-hero .rlk-cube-knowledge .rlk-cube-image { object-position: center 85%; }
+
+/* Give the full name its own row; the cube never overlaps the identity text. */
+.identity-inner { grid-template-columns: minmax(0,1.2fr) minmax(330px,.8fr); column-gap: 40px; row-gap: 12px; }
+.identity-heading { grid-column: 1 / -1; grid-row: 1; }
+.identity-diffraction { grid-column: 1; grid-row: 2; }
+.identity-details { grid-column: 1; grid-row: 3; }
+.identity-hero .rlk-cube-nav { --cube-size: clamp(160px,18vw,240px); grid-column: 2; grid-row: 2 / span 2; max-width: 440px; }
+.identity-hero .rlk-cube-stage { width: 100%; height: 420px; left: auto; transform: none; }
+.identity-hero .rlk-cube-caption { margin-top: 0; }
+.identity-hero .rlk-cube-instruction { margin: 0 !important; font: 400 12px/1.5 var(--sans); }
+@media (max-width: 900px) {
+  .identity-inner { grid-template-columns: minmax(0,1fr); }
+  .identity-heading, .identity-diffraction, .identity-details { grid-column: 1; grid-row: auto; }
+  .identity-hero .rlk-cube-nav { grid-column: 1; grid-row: auto; width: min(100%,400px); margin-top: 16px; }
+  .identity-hero .rlk-cube-stage { height: 360px; }
+}
+@media (max-width: 359px) { .identity-hero .rlk-cube-stage { height: 310px; } }

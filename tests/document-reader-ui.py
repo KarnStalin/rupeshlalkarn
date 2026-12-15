@@ -36,7 +36,7 @@ with sync_playwright() as p:
   stage=pg.locator('#reading-stage');assert stage.evaluate('(n)=>n.scrollHeight>n.clientHeight*5')
   stage.evaluate('(n)=>{n.scrollTop=n.scrollHeight}')
   expect(pg.locator('#reading-page-count')).to_have_text('12 / 12');expect(pg.locator('[data-page="12"] .reading-accessible')).to_contain_text('page 12');expect(pg.locator('[data-page="1"]')).not_to_have_attribute('data-ready','')
-  assert pg.locator('canvas').evaluate_all('(ns)=>ns.filter(n=>n.width>0).length')<8
+  assert pg.locator('#reading-stage canvas').evaluate_all('(ns)=>ns.filter(n=>n.width>0).length')<8
   stage.evaluate('(n)=>{n.scrollTop=0}');expect(pg.locator('#reading-page-count')).to_have_text('1 / 12');expect(pg.locator('[data-page="1"] .reading-accessible')).to_contain_text('page 1')
   pg.get_by_role('button',name='Full screen',exact=True).click();expect(pg.locator('#reading-fullscreen')).to_have_attribute('aria-pressed','true');pg.wait_for_timeout(350)
   assert pg.locator('#reading-viewer').evaluate('(n)=>Math.abs(n.getBoundingClientRect().height-innerHeight)<3')
@@ -68,11 +68,11 @@ with sync_playwright() as p:
   pg.get_by_role('button',name='Search this document',exact=True).click();pg.get_by_label('Find in document',exact=True).fill('Jatropha');expect(pg.locator('#reading-search-status')).to_have_text('1 of 3 matches · Page 5')
   assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
   pg.screenshot(path=str(work/f'reader-scroll-{width}.png'),full_page=True)
-  pg.emulate_media(media='print');assert not pg.locator('canvas').first.is_visible();pg.emulate_media(media='screen')
+  pg.emulate_media(media='print');assert not pg.locator('#reading-stage canvas').first.is_visible();pg.emulate_media(media='screen')
   if width==390:
    state['expires']=time.time()+1.5;pg.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
   else:
    pg.get_by_role('button',name='Full screen',exact=True).click();state['revoked']=True;pg.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
-  expect(pg.locator('#reading-viewer')).to_be_hidden(timeout=10000);assert pg.locator('canvas').count()==0;assert pg.locator('.reading-page-slot .reading-accessible').count()==0;assert pg.locator('#reading-search-input').input_value()=='';assert pg.locator('#reading-search-status').text_content()=='';assert pg.locator('.reading-match').count()==0;assert pg.evaluate('document.fullscreenElement===null');pg.close()
+  expect(pg.locator('#reading-viewer')).to_be_hidden(timeout=10000);assert pg.locator('#reading-stage canvas').count()==0;assert pg.locator('.reading-page-slot .reading-accessible').count()==0;assert pg.locator('#reading-search-input').input_value()=='';assert pg.locator('#reading-search-status').text_content()=='';assert pg.locator('.reading-match').count()==0;assert pg.evaluate('document.fullscreenElement===null');pg.close()
  assert not errors,errors
  b.close();print('PASS continuous scrolling, lazy rendering, mobile layout, full screen and fallback, zoom, no previous/next or print/download controls, document search with highlights and navigation, expiry and revocation clearing.')

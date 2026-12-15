@@ -18,7 +18,8 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-photo::after { content: ''; position: absolute; inset: 4px; z-index: 2; border: 1px solid #ffffffd9; box-shadow: 0 0 0 1px #1b344c22; pointer-events: none; }
 /* Both the image and label use the same counter-roll, within the physical face. */
 .rlk-photo-reading { position: absolute; inset: -22%; transform: rotateZ(var(--reading-angle,0rad)); pointer-events: none; }
-.rlk-cube-photo, .rlk-photo-reading, .rlk-face-reading { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* Cull the solid face once; hiding flattened photo descendants can discard their texture during a turn. */
+.rlk-face-reading { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .rlk-face-reading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; opacity: 1; transform: translateZ(2px) rotateZ(var(--reading-angle,0rad)); pointer-events: none; }
 .rlk-cube-face .rlk-cube-letter { position: relative; font: 700 calc(var(--cube-size) * .48)/.95 Georgia, 'Times New Roman', serif; color: var(--cube-ink); -webkit-text-stroke: 1.1px #fffffff5; paint-order: stroke fill; margin-bottom: calc(var(--cube-size) * .10); transform: translate3d(calc(var(--letter-pop,0) * var(--cube-size) * .20 * var(--pop-x,0)),calc(var(--letter-pop,0) * var(--cube-size) * .20 * var(--pop-y,0)),calc(.25px + var(--letter-pop,0) * var(--cube-size) * .20 * var(--pop-z,1))) scale(calc(1 + var(--letter-pop,0) * .09)); text-shadow: 0 1px 1px #fff,0 calc(3px + var(--letter-pop,0) * 8px) calc(3px + var(--letter-pop,0) * 4px) #10243899; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
 
@@ -125,3 +126,34 @@ body[data-work-page="index"] .hero > .portrait { grid-column: 2; grid-row: 1; }
 .rlk-cube-frame { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 [data-cube-frame="canvas"] .rlk-cube-node { display: none; }
 .rlk-cube-letter, .rlk-cube-label, .rlk-plane-index { opacity: var(--face-readability,1); }
+
+/* Compact identity on the remaining pages, with the same photos and controls. */
+.rlk-brand-group { display: flex; flex: 0 1 auto; align-items: center; gap: 10px; min-width: 0; }
+.rlk-header .rlk-brand-group .rlk-brand { flex-shrink: 0; }
+.rlk-cube-nav.rlk-cube-mini { --cube-size: 64px; --bond-diameter: 4px; display: block; flex: 0 0 112px; width: 112px; margin: 0; padding: 0; }
+.rlk-cube-mini .rlk-cube-stage { flex: none; width: 112px; height: 112px; max-width: none; margin: 0; }
+.rlk-cube-mini .rlk-cube-node { --atom-size: 9px; }
+.rlk-cube-mini .rlk-cube-stage::after { bottom: 6px; height: 5px; filter: blur(3px); }
+.rlk-cube-mini .rlk-cube-face { border-width: .5px; }
+.rlk-cube-mini .rlk-cube-photo { inset: 2px; }
+.rlk-cube-mini .rlk-cube-photo::after { inset: 1px; border-width: .5px; }
+.rlk-cube-mini .rlk-cube-letter { -webkit-text-stroke-width: .35px; text-shadow: 0 1px 2px #10243866; }
+.rlk-cube-mini .rlk-cube-label::before { inset: -1px -2px; border-width: .5px; border-radius: 1px; box-shadow: 0 1px 2px #17304855; }
+.rlk-cube-mini .rlk-plane-index { margin-top: 4px; padding: 1px 2px; border-width: .5px; }
+.rlk-header:has(.rlk-cube-mini) .rlk-header-inner { gap: 14px; }
+.rlk-header:has(.rlk-cube-mini) .rlk-nav { gap: 18px; }
+@media (max-width: 1100px) { .rlk-header .rlk-brand-group { margin-right: auto; } }
+@media (max-width: 760px) {
+  .rlk-brand-group { gap: 6px; }
+  .rlk-cube-nav.rlk-cube-mini { flex-basis: 76px; width: 76px; }
+  .rlk-cube-mini .rlk-cube-stage { width: 76px; height: 80px; }
+  .rlk-cube-mini .rlk-cube-node { --atom-size: 6px; }
+}
+@media (max-width: 359px) {
+  .rlk-header .rlk-brand-group .rlk-brand { font-size: 22px; }
+  .rlk-header .rlk-brand-group .rlk-brand-ne { font-size: 15px; }
+  .rlk-cube-nav.rlk-cube-mini { flex-basis: 66px; width: 66px; }
+  .rlk-cube-mini .rlk-cube-stage { width: 66px; height: 76px; }
+}
+/* Keep the brand before the cube when the mobile navigation changes flex order. */
+.rlk-header .rlk-brand-group .rlk-brand { order: 0; max-width: none; white-space: nowrap; }

@@ -8,7 +8,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in [320,768,1440,1920]:
   page=browser.new_page(viewport={'width':width,'height':1000},reduced_motion='reduce',ignore_https_errors=True)
-  baseline=None
+  baseline={}
   for file in pages:
    page.on('pageerror',lambda error,f=file:errors.append((f,str(error))))
    page.goto('http://127.0.0.1:8768/'+file,wait_until='domcontentloaded')
@@ -16,13 +16,17 @@ with sync_playwright() as p:
    expect(page.locator('.rlk-language-bar')).to_have_count(1)
    result=page.evaluate('''()=>{
     const header=document.querySelector('.rlk-header'),brand=document.querySelector('.rlk-brand'),nav=document.querySelector('.rlk-nav a');
-    return {background:getComputedStyle(document.body).backgroundColor,header:header.getBoundingClientRect().height,brand:getComputedStyle(brand).color,navSize:getComputedStyle(nav).fontSize,overflow:document.documentElement.scrollWidth>innerWidth,mainX:document.querySelector('main').getBoundingClientRect().x,h1:getComputedStyle(document.querySelector('main h1')).fontSize};
+    return {background:getComputedStyle(document.body).backgroundColor,header:header.getBoundingClientRect().height,brand:getComputedStyle(brand).color,navSize:getComputedStyle(nav).fontSize,overflow:document.documentElement.scrollWidth>innerWidth,mainX:document.querySelector('main').getBoundingClientRect().x,h1:getComputedStyle(document.querySelector('main h1')).fontSize,compact:!!document.querySelector('.rlk-cube-mini')};
    }''')
    assert result['background']=='rgb(255, 255, 255)',(file,width,result)
    assert result['brand']=='rgb(23, 54, 94)',(file,width,result)
    assert result['navSize']=='14px',(file,width,result)
-   if baseline is None:baseline=result['header']
-   assert abs(result['header']-baseline)<1,(file,width,result['header'],baseline)
+   kind='compact' if result['compact'] else 'hero'
+   if kind not in baseline:baseline[kind]=result['header']
+   assert abs(result['header']-baseline[kind])<1,(file,width,result['header'],baseline[kind])
+   expect(page.locator('[data-rlk-cube][data-cube-ready]')).to_have_count(1)
+   expect(page.locator('.rlk-cube-face')).to_have_count(6)
+   assert result['compact']==(file!='index.html'),file
    if result['overflow']:issues.append((file,width,'horizontal overflow'))
    expect(page.locator('.rlk-nav a')).to_have_count(8)
    if width<=1100:
