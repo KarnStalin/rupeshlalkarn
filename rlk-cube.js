@@ -4,6 +4,11 @@
   if (!panel) return;
   const stage = panel.querySelector('.rlk-cube-stage');
   const object = panel.querySelector('.rlk-cube-object');
+  const frameCanvas = document.createElement('canvas');
+  frameCanvas.className = 'rlk-cube-frame'; frameCanvas.setAttribute('aria-hidden', 'true');
+  let frameContext; try { frameContext = frameCanvas.getContext('2d'); } catch {}
+  const cameraFrame = frameContext && window.RLKCubeGeometry;
+  if (cameraFrame) { stage.appendChild(frameCanvas); panel.dataset.cubeFrame = 'canvas'; }
   const materials = ['research', 'learning', 'knowledge'];
   const colours = Object.fromEntries(materials.map(material => {
     const name = document.querySelector(`.identity-${material}`);
@@ -15,32 +20,35 @@
       face.style.setProperty('--cube-ink', colours[material]);
     });
   });
-  // Silver edges keep a neutral metallic finish throughout the rotation.
-  // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
-  const frame = document.createDocumentFragment();
-  for (const axis of ['x', 'y', 'z']) {
-    for (const first of [-1, 1]) {
-      for (const second of [-1, 1]) {
-        const bond = document.createElement('span');
-        bond.className = `rlk-cell-bond rlk-cell-bond-${axis}`;
-        bond.setAttribute('aria-hidden', 'true');
-        bond.style.setProperty('--bond-first', first);
-        bond.style.setProperty('--bond-second', second);
-        const light = [.92, 1.08, 1.45, 1.62, 1.18, .98, .92, .88, .84, .80, .82, .85, .88, .90, .92, .92];
-        for (let side = 0; side < 16; side++) {
-          const facet = document.createElement('span');
-          facet.className = 'rlk-cell-bond-facet';
-          facet.style.setProperty('--facet-angle', `${side * 22.5}deg`);
-          const amount = light[side];
-          const lighting = amount > 1 ? `rgba(255,255,255,${amount - 1})` : `rgba(0,0,0,${1 - amount})`;
-          facet.style.setProperty('--facet-lighting', lighting);
-          bond.appendChild(facet);
+  // A single camera-space frame avoids thin CSS facet seams and corner overlaps on mobile.
+  if (!cameraFrame) {
+    // Silver edges keep a neutral metallic finish throughout the rotation.
+    // Four parallel edges per axis. Sixteen shaded facets give each edge a round profile.
+    const frame = document.createDocumentFragment();
+    for (const axis of ['x', 'y', 'z']) {
+      for (const first of [-1, 1]) {
+        for (const second of [-1, 1]) {
+          const bond = document.createElement('span');
+          bond.className = `rlk-cell-bond rlk-cell-bond-${axis}`;
+          bond.setAttribute('aria-hidden', 'true');
+          bond.style.setProperty('--bond-first', first);
+          bond.style.setProperty('--bond-second', second);
+          const light = [.92, 1.08, 1.45, 1.62, 1.18, .98, .92, .88, .84, .80, .82, .85, .88, .90, .92, .92];
+          for (let side = 0; side < 16; side++) {
+            const facet = document.createElement('span');
+            facet.className = 'rlk-cell-bond-facet';
+            facet.style.setProperty('--facet-angle', `${side * 22.5}deg`);
+            const amount = light[side];
+            const lighting = amount > 1 ? `rgba(255,255,255,${amount - 1})` : `rgba(0,0,0,${1 - amount})`;
+            facet.style.setProperty('--facet-lighting', lighting);
+            bond.appendChild(facet);
+          }
+          frame.appendChild(bond);
         }
-        frame.appendChild(bond);
       }
     }
+    object.appendChild(frame);
   }
-  object.appendChild(frame);
   // Give every photograph the same local reading rotation as its raised label.
   panel.querySelectorAll('.rlk-cube-photo').forEach(photo => {
     const reading = document.createElement('span');
@@ -56,6 +64,7 @@
   const cycle = 24000;
   let perspective = 1100;
   let halfSize = 0;
+  let bondDiameter = 12, atomSize = 28, frameWidth = 0, frameHeight = 0, frameRatio = 1;
   let elapsed = 0;
   let previousTime = null;
   let frameId = 0;
@@ -71,6 +80,11 @@
     if (!canOrient) return;
     perspective = parseFloat(getComputedStyle(stage).perspective) || 1100;
     halfSize = object.offsetWidth / 2;
+    bondDiameter = parseFloat(getComputedStyle(panel).getPropertyValue('--bond-diameter')) || 12;
+    atomSize = parseFloat(getComputedStyle(panel.querySelector('.rlk-cube-node')).getPropertyValue('--atom-size')) || 28;
+    frameWidth = stage.clientWidth; frameHeight = stage.clientHeight;
+    frameRatio = Math.min(devicePixelRatio || 1, 3);
+    if (cameraFrame) { frameCanvas.width = Math.round(frameWidth * frameRatio); frameCanvas.height = Math.round(frameHeight * frameRatio); }
     faces.forEach(face => { face.matrix = new DOMMatrix(getComputedStyle(face.node).transform); });
   }
   function motionAt(time) {
@@ -91,6 +105,48 @@
       : within < .38 ? 1 : 1 - smooth((within - .38) / .17);
     return { pitch, yaw, index, progress, pop };
 
+  }
+  function drawFrame(rotation) {
+    if (!cameraFrame) return;
+    const matrix = ['m11','m12','m13','m21','m22','m23','m31','m32','m33'].map(key=>rotation[key]);
+    const geometry = cameraFrame.projectFrame({ rotation:matrix, half:halfSize, perspective, width:frameWidth, height:frameHeight, bondDiameter, atomSize });
+    frameContext.setTransform(frameRatio,0,0,frameRatio,0,0); frameContext.clearRect(0,0,frameWidth,frameHeight);
+    frameContext.lineCap = 'round';
+    const clipFaces = faces => {
+      for (const face of faces) {
+        frameContext.beginPath(); frameContext.rect(0,0,frameWidth,frameHeight);
+        face.points.forEach((point,index)=>index ? frameContext.lineTo(point.x,point.y) : frameContext.moveTo(point.x,point.y));
+        frameContext.closePath(); frameContext.clip('evenodd');
+      }
+    };
+    const pieces = [...geometry.edges.map(edge=>({edge,z:edge.z})), ...geometry.nodes.map(node=>({node,z:node.z+atomSize/2}))].sort((a,b)=>a.z-b.z);
+    for (const piece of pieces) {
+      frameContext.save();
+      if (piece.edge) {
+        const { a,b,width,axis }=piece.edge, dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy);
+        if (length<.1) { frameContext.restore(); continue; }
+        clipFaces(geometry.faces.filter(face=>face.axis===axis || a.signs[face.axis]!==face.sign));
+        // A tube ends under its own corner balls, regardless of depth ordering.
+        for (const end of [a,b]) {
+          frameContext.beginPath(); frameContext.rect(0,0,frameWidth,frameHeight);
+          frameContext.moveTo(end.x+end.radius*.96,end.y); frameContext.arc(end.x,end.y,end.radius*.96,0,Math.PI*2);
+          frameContext.clip('evenodd');
+        }
+        const nx=-dy/length*width/2, ny=dx/length*width/2, x=(a.x+b.x)/2, y=(a.y+b.y)/2;
+        const silver=frameContext.createLinearGradient(x-nx,y-ny,x+nx,y+ny);
+        for (const [stop,color] of [[0,'#adb5bd'],[.2,'#e5e9ed'],[.4,'#ffffff'],[.6,'#e0e5ea'],[1,'#b7c0c8']]) silver.addColorStop(stop,color);
+        frameContext.strokeStyle=silver; frameContext.lineWidth=width;
+        frameContext.beginPath(); frameContext.moveTo(a.x,a.y); frameContext.lineTo(b.x,b.y); frameContext.stroke();
+      } else {
+        const node=piece.node, r=node.radius;
+        clipFaces(geometry.faces.filter(face=>node.signs[face.axis]!==face.sign));
+        const ball=frameContext.createRadialGradient(node.x-r*.3,node.y-r*.35,r*.05,node.x,node.y,r);
+        for (const [stop,color] of [[0,'#adb0b3'],[.3,'#74777a'],[.7,'#505458'],[1,'#3d4145']]) ball.addColorStop(stop,color);
+        frameContext.shadowColor='#14263830'; frameContext.shadowBlur=3; frameContext.shadowOffsetY=2;
+        frameContext.fillStyle=ball; frameContext.beginPath(); frameContext.arc(node.x,node.y,r,0,Math.PI*2); frameContext.fill();
+      }
+      frameContext.restore();
+    }
   }
   function paint() {
     if (!canOrient) return;
@@ -116,6 +172,9 @@
       const m = rotation.multiply(matrix);
       // A nearly edge-on face has no room for readable text inside its frame.
       const facing = m.m33 - halfSize / perspective;
+      const visible = facing > .001;
+      node.style.visibility = visible ? 'visible' : 'hidden';
+      node.setAttribute('aria-hidden', String(!visible)); node.tabIndex = visible ? 0 : -1;
       const readability = Math.max(0, Math.min(1, (facing - .06) / .10));
       node.style.setProperty('--face-readability', readability);
       // The forward-facing lettering stays raised when the visitor inspects or turns
@@ -140,6 +199,7 @@
       node.style.setProperty('--pop-y', -m.m13 * sine + m.m23 * cosine);
       node.style.setProperty('--pop-z', m.m33);
     });
+    drawFrame(rotation);
 
   }
   function tick(time) {
