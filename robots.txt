@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /personal.html
+Disallow: /document-admin.html
+Disallow: /document-reader.html
 
 Sitemap: https://rlk.com.np/sitemap.xml

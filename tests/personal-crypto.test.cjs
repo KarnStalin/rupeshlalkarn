@@ -1,0 +1,30 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vault=require('../personal-crypto.js');
+const passphrase='a strong test-only private journal phrase';
+const owner='11111111-1111-4111-8111-111111111111';
+test('a journal key unlocks only with its passphrase and owner context',async()=>{
+ const {key,settings}=await vault.createVault(passphrase,owner);
+ assert.equal(key.extractable,false);
+ assert.ok(!JSON.stringify(settings).includes(passphrase));
+ const reopened=await vault.unlockVault(passphrase,settings,owner);
+ const envelope=await vault.seal(key,{title:'A personal feeling',date:'2026-12-15'},'entry:test');
+ assert.ok(!JSON.stringify(envelope).includes('personal feeling'));
+ assert.deepEqual(await vault.open(reopened,envelope,'entry:test'),{title:'A personal feeling',date:'2026-12-15'});
+ await assert.rejects(vault.unlockVault('a different and incorrect passphrase',settings,owner));
+ await assert.rejects(vault.unlockVault(passphrase,settings,'another-owner'));
+ await assert.rejects(vault.open(reopened,envelope,'entry:another-id'));
+ const changed={...envelope,ciphertext:(envelope.ciphertext[0]==='A'?'B':'A')+envelope.ciphertext.slice(1)};
+ await assert.rejects(vault.open(reopened,changed,'entry:test'));
+});
+test('each encryption uses a fresh nonce and photos authenticate their full contents',async()=>{
+ const {key}=await vault.createVault(passphrase,owner),plain=new Uint8Array([137,80,78,71,13,10,26,10,0,255,67]);
+ const a=await vault.sealFile(key,plain,'photo:owner:1'),b=await vault.sealFile(key,plain,'photo:owner:1');
+ assert.notDeepEqual(a,b);assert.equal(a.length,plain.length+29);
+ assert.deepEqual(await vault.openFile(key,a,'photo:owner:1'),plain);
+ await assert.rejects(vault.openFile(key,a,'photo:owner:2'));
+ const tampered=a.slice();tampered[tampered.length-1]^=1;
+ await assert.rejects(vault.openFile(key,tampered,'photo:owner:1'));
+ await assert.rejects(vault.createVault('            ',owner));
+ await assert.rejects(vault.createVault('short',owner));
+});

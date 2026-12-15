@@ -69,7 +69,7 @@ test('a translated private-library page returns to the canonical sign-in page', 
 
 test('canonical library pages use an English-only utility row without copying private link fragments', () => {
   const makeNode = tag => ({tag,children:[],attributes:{},setAttribute(k,v){this.attributes[k]=v;},append(...nodes){this.children.push(...nodes);},prepend(node){this.children.unshift(node);},querySelector(){return null;}});
-  for(const file of ['documents.html','document-admin.html','document-reader.html']) {
+  for(const file of ['documents.html','document-admin.html','document-reader.html','personal.html']) {
     const header=makeNode('header');
     const doc={querySelector:()=>header,createElement:makeNode};
     language.mount(doc,`https://rlk.com.np/${file}#t=private-test-fragment`);

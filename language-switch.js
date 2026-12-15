@@ -45,7 +45,7 @@
 
   // Authentication and private requests stay on the original website.
   function isLibraryPage(href) {
-    try { return /\/(?:documents|document-admin|document-reader)\.html$/i.test(decodeURIComponent(new URL(href).pathname)); }
+    try { return /\/(?:documents|document-admin|document-reader|personal)\.html$/i.test(decodeURIComponent(new URL(href).pathname)); }
     catch (_) { return false; }
   }
 

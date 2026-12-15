@@ -36,7 +36,7 @@ with sync_playwright() as p:
     expect(page.locator('footer.ui-footer')).to_have_count(1)
     expect(page.locator('.ui-footer-links a[href="documents.html"]')).to_have_count(1)
     assert page.locator('.ui-footer-inner').evaluate('(n)=>Math.abs(n.getBoundingClientRect().x-document.querySelector(".rlk-header-inner").getBoundingClientRect().x)<1')
-   if file in ['documents.html','document-admin.html','document-reader.html']:
+   if file in ['documents.html','document-admin.html','document-reader.html','personal.html']:
     expect(page.locator('.rlk-language-switch a')).to_have_count(0)
     expect(page.locator('.rlk-language-current')).to_have_text('English')
    views+=1
