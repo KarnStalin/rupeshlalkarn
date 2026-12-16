@@ -2,10 +2,11 @@
 (() => {
  'use strict';
  if(!document.body.classList.contains('personal-page'))return;
- const $=s=>document.querySelector(s),crypt=window.RLKPersonalCrypto,config=window.RLK_DOCUMENT_LIBRARY||{};
+ const $=s=>document.querySelector(s),crypt=window.RLKPersonalCrypto,rich=window.RLKPersonalEditor,config=window.RLK_DOCUMENT_LIBRARY||{};
  const sessionKey='rlk-personal-session-v1',idleMs=15*60*1000,photoLimit=20*1024*1024;
  let session=null,user=null,settings=null,key=null,entries=new Map(),selectedDay=localDay(new Date()),month=selectedDay.slice(0,7),filter='all',epoch=0,lastActivity=Date.now(),refreshing=null,loginEmail='',editorVersion=null,dirty=false,currentPhoto=null;
  const controllers=new Set(),urls=new Set(),channel=typeof BroadcastChannel==='function'?new BroadcastChannel('rlk-personal-lock-v1'):null;
+ const editor=rich?.create({host:$('#entry-rich-body'),toolbar:$('#writing-toolbar'),legacy:$('#entry-body'),onChange:error=>{dirty=true;message(error||'',Boolean(error),'#editor-message');}});
  const allowedTypes=['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'];
  const project=(config.supabaseUrl||'').replace(/\/$/,'');
  function localDay(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
@@ -72,6 +73,7 @@
   controllers.forEach(c=>c.abort());controllers.clear();urls.forEach(url=>URL.revokeObjectURL(url));urls.clear();
   for(const id of ['entry-dialog','photos-dialog','photo-viewer'])if($('#'+id).open)$('#'+id).close();
   for(const id of ['entry-form','photos-form','vault-form'])$('#'+id).reset();
+  editor?.clear();
   for(const id of ['entry-list','calendar-days','photo-display'])$('#'+id).replaceChildren();
   for(const id of ['selected-date','day-summary','calendar-month','storage-summary','photo-viewer-title','photo-viewer-caption','editor-message','photo-message'])$('#'+id).textContent='';
   $('#entry-search').value='';$('#save-original').removeAttribute('href');$('#save-original').removeAttribute('download');
@@ -91,7 +93,10 @@
   settings=rows[0]||null;renderGate();message('');$('#vault-passphrase').focus();
  }
  function validateEntry(data){
-  if(!data||data.v!==1||!['task','journal','photo'].includes(data.type)||!validDay(data.date)||typeof data.title!=='string'||data.title.length>180||typeof data.body!=='string'||data.body.length>20000)throw new Error('Invalid journal entry.');
+  if(!data||data.v!==1||!['task','lab','journal','photo'].includes(data.type)||!validDay(data.date)||typeof data.title!=='string'||data.title.length>180||typeof data.body!=='string'||data.body.length>20000)throw new Error('Invalid journal entry.');
+  if(data.document!==undefined){data.document=rich.normalize(data.document);if(rich.plain(data.document)!==data.body)throw new Error('The formatted text does not match this entry.');}
+  if(data.lab!==undefined){for(const [name,limit]of [['reference',180],['sample',300],['objective',4000],['results',6000]])if(typeof data.lab?.[name]!=='string'||data.lab[name].length>limit)throw new Error('Invalid lab notebook details.');}
+  if(new TextEncoder().encode(JSON.stringify(data)).length>185000)throw new Error('This entry is too large. Split it into smaller notes.');
   if(data.mood!==undefined&&(typeof data.mood!=='string'||data.mood.length>80))throw new Error('Invalid journal mood.');
   if(data.completed!==undefined&&typeof data.completed!=='boolean')throw new Error('Invalid task state.');
   if(data.type==='photo'&&(!data.photo||!allowedTypes.includes(data.photo.mime)||typeof data.photo.name!=='string'||data.photo.name.length>255||!Number.isFinite(data.photo.size)||data.photo.size>photoLimit))throw new Error('Invalid photo entry.');
@@ -138,11 +143,11 @@
  function render(){
   assertUnlocked();renderCalendar();
   const query=$('#entry-search').value.trim().toLocaleLowerCase();
-  const dayEntries=[...entries.values()].filter(e=>e.data.date===selectedDay),counts={task:0,journal:0,photo:0};dayEntries.forEach(e=>counts[e.data.type]++);
+  const dayEntries=[...entries.values()].filter(e=>e.data.date===selectedDay),counts={task:0,lab:0,journal:0,photo:0};dayEntries.forEach(e=>counts[e.data.type]++);
   $('#day-kicker').textContent=query?'Across your journal':'Your day';$('#selected-date').textContent=query?'Search results':displayDay(selectedDay);
-  let visible=[...entries.values()].filter(({data})=>(query?`${data.title}\n${data.body}\n${data.date}`.toLocaleLowerCase().includes(query):data.date===selectedDay)&&(filter==='all'||data.type===filter));
+  let visible=[...entries.values()].filter(({data})=>(query?`${data.title}\n${data.body}\n${data.date}\n${data.lab?Object.values(data.lab).join(" "):""}`.toLocaleLowerCase().includes(query):data.date===selectedDay)&&(filter==='all'||data.type===filter));
   visible.sort((a,b)=>b.data.date.localeCompare(a.data.date)||a.row.created_at.localeCompare(b.row.created_at));
-  $('#day-summary').textContent=query?`${visible.length} ${visible.length===1?'entry':'entries'} found`:`${counts.task} ${counts.task===1?'task':'tasks'} · ${counts.journal} journal · ${counts.photo} ${counts.photo===1?'photo':'photos'}`;
+  $('#day-summary').textContent=query?`${visible.length} ${visible.length===1?'entry':'entries'} found`:`${counts.task} ${counts.task===1?'task':'tasks'} · ${counts.lab} lab notes · ${counts.journal} thoughts · ${counts.photo} ${counts.photo===1?'photo':'photos'}`;
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
   const root=$('#entry-list');root.replaceChildren();
   if(!visible.length){const empty=node('div',undefined,'personal-empty');empty.append(node('h3',query?'No matching entries':'A little space for your day'),node('p',query?'Try another word or date.':'Add a task, write a thought, or save a photo.'));root.appendChild(empty);}
@@ -153,13 +158,22 @@
  function button(label,action){const b=node('button',label,'library-secondary');b.type='button';b.addEventListener('click',()=>busy(b,action));return b;}
  function entryCard(item,searching){
   const {row,data}=item,card=node('article',undefined,'personal-entry');card.dataset.type=data.type;card.dataset.completed=String(Boolean(data.completed));
-  card.appendChild(node('p',`${data.type==='photo'?'Photo':data.type==='task'?'Task':'Journal'}${searching?' · '+displayDay(data.date):''}`,'entry-kind'));
+  card.appendChild(node('p',`${data.type==='photo'?'Photo':data.type==='task'?'Task':data.type==='lab'?'Lab notebook':'Thoughts'}${searching?' · '+displayDay(data.date):''}`,'entry-kind'));
   if(data.type==='task'){
    const label=node('label',undefined,'personal-task-label'),check=document.createElement('input');check.type='checkbox';check.checked=Boolean(data.completed);check.setAttribute('aria-label',`Mark ${data.title} ${data.completed?'incomplete':'complete'}`);
    check.addEventListener('change',()=>busy(check,async()=>{try{await writeEntry({...data,completed:check.checked},row,row.id);}catch(error){check.checked=Boolean(data.completed);throw error;}}));
    label.append(check,node('span',data.title,'task-title'));card.appendChild(label);
   }else card.appendChild(node('h3',data.title));
-  if(data.body)card.appendChild(node('p',data.body,'entry-body'));
+  if(data.lab&&Object.values(data.lab).some(Boolean)){
+   const details=node('div',undefined,'entry-lab-details');
+   for(const [label,value]of [['Reference',data.lab.reference],['Sample / setup',data.lab.sample],['Objective',data.lab.objective]])if(value){const field=node('div');field.append(node('span',label,'entry-lab-label'),node('p',value));details.appendChild(field);}card.appendChild(details);
+  }
+  if(data.body){
+   if(data.type==='lab')card.appendChild(node('p','Procedure & observations','entry-lab-label'));
+   const body=node(data.document?'div':'p',data.document?undefined:data.body,'entry-body'+(data.document?' entry-richtext':''));
+   if(data.document)body.appendChild(rich.render(data.document));card.appendChild(body);
+  }
+  if(data.lab?.results){const results=node('div',undefined,'entry-lab-results');results.append(node('span','Results & next steps','entry-lab-label'),node('p',data.lab.results));card.appendChild(results);}
   if(data.type==='journal'&&data.mood)card.appendChild(node('p',`Feeling ${data.mood.toLocaleLowerCase()}`,'entry-mood'));
   if(data.type==='photo')card.appendChild(node('p',`${data.photo.name} · ${bytesLabel(data.photo.size)}`,'personal-muted'));
   const actions=node('div',undefined,'personal-actions');
@@ -171,10 +185,24 @@
   if(type==='photo'){const option=node('option','Photo');option.value='photo';$('#entry-type').appendChild(option);}
   $('#entry-type').value=type;$('#entry-type').disabled=type==='photo';$('#entry-id').value=item?.row.id||'';editorVersion=item?.row||null;
   $('#editor-title').textContent=item?'Edit entry':type==='task'?'New task':'Write journal';$('#entry-date').value=item?.data.date||selectedDay;
-  $('#entry-title').value=item?.data.title||'';$('#entry-body').value=item?.data.body||'';$('#entry-mood').value=item?.data.mood||'';
+  $('#entry-title').value=item?.data.title||'';editor.reset(item?.data.document||null,item?.data.body||'');
+  for(const name of ['reference','sample','objective','results'])$('#lab-'+name).value=item?.data.lab?.[name]||'';$('#entry-mood').value=item?.data.mood||'';
   setEditorType();message('',false,'#editor-message');dirty=false;$('#entry-dialog').showModal();$('#entry-title').focus();
  }
- function setEditorType(){const type=$('#entry-type').value;$('#entry-mood-field').hidden=type!=='journal';$('#entry-body-label').textContent=type==='photo'?'Caption or memory':type==='journal'?'Your thoughts':'Notes';}
+ function setEditorType(){
+  const type=$('#entry-type').value,editing=Boolean($('#entry-id').value),modes={
+   task:{label:'Task planning',symbol:'✓',title:editing?'Edit task':'Plan your work',description:'Keep the next action clear and practical.',body:'Steps & notes',hint:'Use numbered steps or bullets to break the work down.',placeholder:'What needs to happen? Add the steps here…',titleHint:'e.g. Prepare samples for the next experiment',save:'Save task'},
+   lab:{label:'Lab notebook',symbol:'01',title:editing?'Edit lab record':'Record your experiment',description:'A clear record of your objective, procedure, observations, and outcomes.',body:'Procedure & observations',hint:'Enter continues a list. Tab indents a step; Shift+Tab moves it back.',placeholder:'Record each step, measurement, and observation…',titleHint:'Experiment or investigation title',save:'Save lab record'},
+   journal:{label:'Personal thoughts',symbol:'○',title:editing?'Your reflection':'Space for your thoughts',description:'Take your time. This space is yours.',body:'Your thoughts',hint:'No need to make it perfect. Start wherever you are.',placeholder:'What is on your mind today?…',titleHint:'Give this moment a title',save:'Save thoughts'},
+   photo:{label:'Photo memory',symbol:'◇',title:'Edit photo memory',description:'Keep a few words with the moment.',body:'Caption or memory',hint:'Your original photo stays with this entry.',placeholder:'A few words about this moment…',titleHint:'Photo title',save:'Save memory'}
+  },mode=modes[type]||modes.journal;
+  $('#entry-dialog').dataset.mode=type;$('#editor-mode-label').textContent=mode.label;$('#editor-symbol').textContent=mode.symbol;$('#editor-title').textContent=mode.title;$('#editor-description').textContent=mode.description;
+  $('#entry-body-label').textContent=mode.body;$('#writing-hint').textContent=mode.hint;$('#entry-rich-body').dataset.placeholder=mode.placeholder;$('#entry-title').placeholder=mode.titleHint;$('#save-entry').textContent=mode.save;
+  $('#entry-date-label').textContent=type==='task'?'Due date':type==='lab'?'Experiment date':'Date';
+  $('#entry-mood-field').hidden=type!=='journal';$('#lab-fields').hidden=type!=='lab';$('#lab-results-field').hidden=type!=='lab';
+  $('#toggle-writing-tools').hidden=!['journal','photo'].includes(type);$('#toggle-writing-tools').setAttribute('aria-expanded','false');$('#writing-toolbar').hidden=['journal','photo'].includes(type);
+ }
+ $('#toggle-writing-tools').addEventListener('click',()=>{const open=$('#writing-toolbar').hidden;$('#writing-toolbar').hidden=!open;$('#toggle-writing-tools').setAttribute('aria-expanded',String(open));});
  async function deleteEntry({row,data}){
   assertUnlocked();if(!confirm('Delete this private entry? This cannot be undone.'))return;
   const generation=epoch;
@@ -247,14 +275,17 @@
   const token=session?.token;expireSession();message('Signed out. Your journal is locked.');
   if(token)try{await request('/auth/v1/logout?scope=local',{method:'POST',auth:false,headers:{Authorization:`Bearer ${token}`}});}catch{}
  }));
- $('#add-task').addEventListener('click',()=>openEditor('task'));$('#add-journal').addEventListener('click',()=>openEditor('journal'));
+ $('#add-task').addEventListener('click',()=>openEditor('task'));$('#add-journal').addEventListener('click',()=>openEditor('journal'));$('#add-lab').addEventListener('click',()=>openEditor('lab'));
  $('#entry-type').addEventListener('change',setEditorType);$('#entry-form').addEventListener('input',()=>{dirty=true;});
- function closeEditor(){if($('#close-editor').disabled)return;if(dirty&&!confirm('Discard this unsaved entry?'))return;$('#entry-dialog').close();$('#entry-form').reset();dirty=false;}
+ function closeEditor(){if($('#close-editor').disabled)return;if(dirty&&!confirm('Discard this unsaved entry?'))return;$('#entry-dialog').close();$('#entry-form').reset();editor.clear();dirty=false;}
  $('#close-editor').addEventListener('click',closeEditor);$('#entry-dialog').addEventListener('cancel',event=>{event.preventDefault();closeEditor();});
  $('#entry-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{
   assertUnlocked();const id=$('#entry-id').value||crypto.randomUUID(),previous=entries.get(id),type=$('#entry-type').value;
-  const data={...(previous?.data||{}),v:1,type,date:$('#entry-date').value,title:$('#entry-title').value.trim(),body:$('#entry-body').value,mood:type==='journal'?$('#entry-mood').value:'',completed:type==='task'?Boolean(previous?.data.completed):false};
-  if(!data.title)throw new Error('Give this entry a title.');await writeEntry(data,editorVersion,id);selectedDay=data.date;month=data.date.slice(0,7);filter='all';$('#entry-search').value='';dirty=false;$('#entry-dialog').close();$('#entry-form').reset();render();message('Saved privately.');
+  const document=editor.getDocument(),body=rich.plain(document);
+  const data={...(previous?.data||{}),v:1,type,document,date:$('#entry-date').value,title:$('#entry-title').value.trim(),body,mood:$('#entry-mood').value,completed:Boolean(previous?.data.completed)};
+  const lab=Object.fromEntries(['reference','sample','objective','results'].map(name=>[name,$('#lab-'+name).value]));
+  if(type==='lab'||previous?.data.lab||Object.values(lab).some(Boolean))data.lab=lab;
+  if(!data.title)throw new Error('Give this entry a title.');await writeEntry(data,editorVersion,id);selectedDay=data.date;month=data.date.slice(0,7);filter='all';$('#entry-search').value='';dirty=false;$('#entry-dialog').close();$('#entry-form').reset();editor.clear();render();message('Saved privately.');
  },'#editor-message');});
  $('#add-photos').addEventListener('click',()=>{assertUnlocked();$('#photos-form').reset();dirty=false;$('#photo-date').value=selectedDay;message('',false,'#photo-message');$('#photos-dialog').showModal();});
  function closePhotos(){if($('#close-photos').disabled)return;if(dirty&&!confirm('Discard the unsaved photo selection and caption?'))return;$('#photos-dialog').close();$('#photos-form').reset();dirty=false;}
@@ -299,7 +330,7 @@
  async function start(){
   if(location.hostname.endsWith('.translate.goog'))return;
   if(window.top!==window.self){message('Open this personal dashboard directly at rlk.com.np.',true);return;}
-  if(!crypt||!crypto.subtle||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey||'')){message('The private dashboard is not connected yet. Please try again later.',true);return;}
+  if(!crypt||!editor||!crypto.subtle||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey||'')){message('The private dashboard is not connected yet. Please try again later.',true);return;}
   try{const stored=JSON.parse(sessionStorage.getItem(sessionKey));if(stored&&typeof stored.token==='string'&&Number.isFinite(stored.expiresAt))session=stored;}catch{}
   renderGate();message('');if(session)try{await authorize();}catch(error){message(error.message||'Please sign in again.',true);}
  }

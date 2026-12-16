@@ -48,3 +48,24 @@ Verify with:
 
 Never target production with the disposable-database test and never put
 journal exports, credentials, tokens or personal files in the public repository.
+
+## Writing modes and formatting
+
+The entry editor has Task, Lab notebook, Thoughts (the existing `journal` type),
+and Photo memory modes. Lab records add encrypted reference/sample, objective,
+and results/next-step fields. The same encrypted payload stores optional rich
+text as a versioned, bounded document containing only paragraphs, text marks,
+and ordered/bulleted lists. No HTML is stored or rendered from entry data.
+Plain `body` text remains available for search and old notes open without a
+conversion until the owner saves an edit. No database or key migration is needed.
+
+`personal-editor.js` uses native browser editing for list continuation and
+indentation. Its toolbar supports bold/italic, decimal/alphabetic/Roman
+numbering, starting numbers and nested lists. Paste accepts plain text. Rendering
+uses text nodes and a small tag whitelist. Closing or locking replaces the
+editing host and clears selection references, preventing native undo from
+restoring the previous entry into a new editor. Tests cover real key presses,
+encrypted round trips, legacy notes, paste safety, mode changes and lock/undo.
+
+Run `node --test tests/personal-editor.test.cjs` and
+`python tests/personal-notebook-ui.py` for the writing-mode checks.
