@@ -66,4 +66,3 @@ def backend(page,state):
 
 def sign_in(page):
  page.get_by_label('Email address',exact=True).fill('owner@example.test');page.get_by_role('button',name='Send sign-in code',exact=True).click();page.get_by_label('Email code',exact=True).fill('12345678');page.get_by_role('button',name='Sign in',exact=True).click()
-
