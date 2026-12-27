@@ -1,0 +1,38 @@
+/* Illustrations stay beside the corresponding CEES contribution and fit without cropping. */
+.cees-page .cees-work-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 48px;
+}
+.cees-page .cees-work-layout > * { min-width: 0; }
+.cees-page .cees-work-layout h2 { font-size: clamp(28px, 3vw, 38px); }
+.cees-page .cees-figure { margin: 0; }
+.cees-page .cees-image-link {
+  display: block;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.cees-page .cees-image-link:hover { border-color: var(--ui-blue); }
+.cees-page .cees-image-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+.cees-page .cees-figure figcaption {
+  padding: 10px 0 0;
+  color: var(--ui-muted);
+  font: 400 13px/1.65 var(--ui-sans);
+}
+.cees-page .hero .cees-illustration-note {
+  margin-top: 18px;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .cees-page .cees-work-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
