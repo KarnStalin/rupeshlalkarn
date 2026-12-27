@@ -13,6 +13,7 @@
   const parents = {
     "about.html": "index.html",
     "teaching.html": "experience.html",
+    "cees-research.html": "experience.html",
     "conferences.html": "publications.html",
     "tricar.html": "projects.html",
     "gokart.html": "projects.html",
