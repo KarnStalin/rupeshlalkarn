@@ -264,6 +264,14 @@
       gap: 44px;
     }
 
+    @media (min-width: 901px) {
+      #research-pathways .pathway-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    #research-pathways .environmental-column { --path-colour: #087b79; }
+
     .pathway-column {
       display: flex;
       flex-direction: column;
@@ -931,6 +939,29 @@
             href="two-dimensional-materials.html"
           >
             Functional Materials
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+
+        <!-- CEES NANOFIBRES AND ENVIRONMENTAL MATERIALS -->
+
+        <article class="pathway-column environmental-column" id="current-cees-research" data-impact-reveal>
+          <p class="pathway-stage"><span class="notranslate" data-scientific-term translate="no" lang="en">CEES</span> · Environmental Materials</p>
+
+          <h3>
+            <a href="cees-research.html" target="_blank" rel="noopener noreferrer">
+              Nanofibres &amp; Environmental Materials
+            </a>
+          </h3>
+
+          <p class="pathway-description">
+            My current research at <span class="notranslate" data-scientific-term translate="no" lang="en">CEES</span> includes electrospinning of polymeric nanofibres,
+            <span class="notranslate" data-scientific-term translate="no" lang="en">TiO₂</span> and <span class="notranslate" data-scientific-term translate="no" lang="en">PAN</span>-derived carbon nanofibres, biowaste-derived activated carbon,
+            and organic pollutant degradation using <span class="notranslate" data-scientific-term translate="no" lang="en">MXene</span>-based photocatalysts.
+          </p>
+
+          <a class="pathway-link" href="cees-research.html" target="_blank" rel="noopener noreferrer">
+            Explore CEES Research
             <span aria-hidden="true">&rarr;</span>
           </a>
         </article>
