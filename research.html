@@ -184,7 +184,7 @@
       border-bottom-color: var(--nav-accent);
     }
 
-    /* SIX RESEARCH AREAS — OPEN COLUMNS */
+    /* RESEARCH AREAS — OPEN COLUMNS */
 
     .research-grid {
       display: grid;
@@ -339,6 +339,28 @@
       --tint: #fcf6e9;
       --card-border: #e6d6ac;
       --glow: rgba(181, 137, 45, .30);
+    }
+
+    .research-card.environmental {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 0 44px;
+    }
+
+    .research-card.environmental .card-category { grid-column: 1 / -1; }
+
+    @media (max-width: 700px) {
+      .research-card.environmental { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .research-card .cees-interest-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: contain;
+      background: #fff;
     }
 
     /* COLOUR-MATCHED GLOW */
@@ -547,7 +569,7 @@
   <script src="language-switch.js?v=20261215-personal" defer></script>
 
   <!-- Search and sharing metadata -->
-  <meta name="description" content="Research by Rupesh Lal Karn in MXenes, functional composites, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
+  <meta name="description" content="Research by Rupesh Lal Karn in MXenes, nanofibres, environmental materials, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
   <meta name="author" content="Rupesh Lal Karn">
   <meta name="theme-color" content="#faf9f6">
   <link rel="canonical" href="https://rlk.com.np/research.html">
@@ -557,7 +579,7 @@
   <link rel="apple-touch-icon" href="https://rlk.com.np/apple-touch-icon.png" sizes="180x180">
   <meta property="og:site_name" content="Rupesh Lal Karn">
   <meta property="og:title" content="Research Interests | Rupesh Lal Karn">
-  <meta property="og:description" content="Research by Rupesh Lal Karn in MXenes, functional composites, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
+  <meta property="og:description" content="Research by Rupesh Lal Karn in MXenes, nanofibres, environmental materials, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rlk.com.np/research.html">
   <meta property="og:image" content="https://rlk.com.np/social-preview/research.png">
@@ -567,7 +589,7 @@
   <meta property="og:image:alt" content="Rupesh Lal Karn — Research Interests">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Research Interests | Rupesh Lal Karn">
-  <meta name="twitter:description" content="Research by Rupesh Lal Karn in MXenes, functional composites, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
+  <meta name="twitter:description" content="Research by Rupesh Lal Karn in MXenes, nanofibres, environmental materials, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.">
   <meta name="twitter:image" content="https://rlk.com.np/social-preview/research.png">
   <meta name="twitter:image:alt" content="Rupesh Lal Karn — Research Interests">
   <script id="site-seo-data" type="application/ld+json">
@@ -579,7 +601,7 @@
       "@id": "https://rlk.com.np/research.html#webpage",
       "url": "https://rlk.com.np/research.html",
       "name": "Research Interests | Rupesh Lal Karn",
-      "description": "Research by Rupesh Lal Karn in MXenes, functional composites, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.",
+      "description": "Research by Rupesh Lal Karn in MXenes, nanofibres, environmental materials, magnetic materials, photothermal and electrochemical studies, and physics-guided modelling.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://rlk.com.np/#website"
@@ -647,7 +669,7 @@
         and functional performance. My work integrates experimental
         characterization, quantitative analysis, and physics-guided
         modelling, with applications in sustainable energy,
-        functional materials, and engineering.
+        environmental remediation, functional materials, and engineering.
       </p>
         </div>
         <figure class="work-motion notranslate" data-work-motion="materials-overview" translate="no" lang="en" id="illustrative-materials-motion">
@@ -680,7 +702,7 @@
       <a href="conferences.html">Conferences</a>
     </nav>
 
-    <section class="research-grid" aria-label="Six research areas" id="search-mxenes-functional-composites">
+    <section class="research-grid" aria-label="Seven research areas" id="search-mxenes-functional-composites">
 
       <!-- 01: MXENES — BLUE -->
 
@@ -1005,6 +1027,50 @@
           Explore data analysis
           <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </span>
+        </a>
+      </article>
+
+      <!-- 07: NANOFIBRES AND ENVIRONMENTAL MATERIALS -->
+
+      <article class="research-card environmental notranslate"
+       translate="no" lang="en" id="research-environmental">
+        <p class="card-category">
+          07 / NANOFIBRES &amp; ENVIRONMENTAL MATERIALS
+        </p>
+        <figure class="work-motion notranslate" translate="no" lang="en" id="research-environmental-illustration">
+          <img class="cees-interest-image" src="images/cees/mxene-photocatalysis-600.webp"
+            width="600" height="400" loading="lazy" decoding="async"
+            alt="Conceptual illustration of light-assisted pollutant degradation near a layered MXene-based material">
+          <figcaption><div><strong>CEES Research</strong>
+            <small>AI-generated concept illustration</small></div>
+          </figcaption>
+        </figure>
+        <a class="research-card-content" href="cees-research.html" target="_blank" rel="noopener noreferrer" aria-labelledby="research-environmental-heading">
+          <h2 id="research-environmental-heading">Nanofibres &amp; Environmental Materials</h2>
+
+          <p>
+            My work at CEES includes electrospinning of polymeric
+            nanofibres, fabrication of TiO₂ nanofibres, and synthesis
+            of carbon nanofibres from electrospun polyacrylonitrile (PAN).
+          </p>
+
+          <p>
+            Preparation of activated carbon from biowaste and
+            organic pollutant degradation using MXene-based photocatalysts
+            connect materials synthesis with environmental applications.
+          </p>
+
+          <ul class="card-topics" aria-label="Methods and topics">
+            <li>Electrospinning</li>
+            <li>TiO₂ &amp; Carbon Nanofibres</li>
+            <li>Activated Carbon</li>
+            <li>Photocatalysis</li>
+          </ul>
+
+          <span class="card-action">
+            Explore CEES research
+            <span class="card-arrow" aria-hidden="true">&rarr;</span>
+          </span>
         </a>
       </article>
 
